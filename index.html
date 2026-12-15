@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>홈페이지 자료 준비</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- 아이콘 스프라이트: 모든 아이콘은 SVG <use href="#i-이름">로 사용 (이미지가 꼭 필요할 때만 나노바나나) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></symbol>
+  <symbol id="i-steps" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l2 2 4-4"/><path d="M3 16l2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="M8 17l4-4 4 4"/><path d="M20 16.6A5 5 0 0 0 18 7h-1.3A8 8 0 1 0 4 15.3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M10 9v6M14 9v6"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5l9-7 9 7V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
+  <symbol id="i-chev-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></symbol>
+  <symbol id="i-chev-u" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="i-chev-d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9.5h8M8 12.5h5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></g></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v6"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+  <symbol id="i-file-tile" viewBox="0 0 30 36"><path fill="currentColor" d="M3 0h17l10 10v23a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z"/><path fill="#fff" fill-opacity=".35" d="M20 0l10 10h-7a3 3 0 0 1-3-3z"/></symbol>
+</svg>
+<!-- 시안 조작 바 (프로토타입 전용) -->
+<nav class="proto-bar">
+  <button data-role="customer" class="on">고객</button>
+  <button data-role="staff">직원</button>
+  <span class="proto-sep"></span>
+  <button id="simAiDone">AI 정리 완료</button>
+  <button id="simOverdue">예정시간 경과</button>
+  <select id="svcPick" aria-label="상품 유형"><option value="select">선택형</option><option value="custom">주문제작형</option></select>
+  <button id="resetDemo" class="ghost">초기화</button>
+</nav>
+
+<aside class="sidebar">
+  <div class="sb-brand"><span class="logo">예</span><div><b>예시교회</b><small>홈페이지 자료 준비</small></div></div>
+  <span class="staff-tag hide" id="staffTag">직원 접속</span>
+  <!-- 교회(고객) 측 담당자 — 기존 headMenu 의 담당자 정보·수정, 직원은 문자/메일 보내기 -->
+  <div class="cust-card" id="custCard">
+    <div class="cc-head"><span class="cc-tag"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span id="ccTag">우리 교회 담당자</span></span>
+      <button class="cc-edit" id="ccEdit" aria-label="담당자 정보 수정"><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg>수정</button></div>
+    <b class="cc-name" id="ccName"></b>
+    <span class="cc-line"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><span id="ccPhone"></span></span>
+    <span class="cc-line"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span id="ccMail"></span></span>
+    <div class="cc-acts hide" id="ccActs">
+      <button class="btn sm" id="ccSms"><svg class="ic" aria-hidden="true"><use href="#i-msg"/></svg>문자 보내기</button>
+      <button class="btn sm" id="ccEmail"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>메일 보내기</button>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <button class="sb-item" data-go="home"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="sbi-text"><span>진행 현황</span><small id="modeLabel"></small></span></button>
+    <button class="ess-badge warn" id="essBadge" data-go="essential"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg><span id="essBadgeText">남은 필수정보 4개</span></button>
+    <ul class="ess-sub" id="essSub" aria-label="필수정보 항목"></ul>
+  </nav>
+</aside>
+
+<!-- ① 방식 선택 -->
+<section class="screen" id="choose">
+  <div class="wrap narrow center">
+    <h1 class="page-title">어떻게 진행하시겠어요?</h1>
+    <p class="lead">편한 방법을 골라 주세요. 진행 중에도 바꿀 수 있습니다.</p>
+    <div class="choices">
+      <div class="choice rec" data-mode="bulk" role="button" tabindex="0">
+        <span class="rec-badge">추천 · 가장 간편</span>
+        <div class="illu"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg></div>
+        <h3>한 번에 보내기</h3>
+        <p>가진 자료를 한 번에 올려주세요.<br>메뉴와 페이지 정리는 저희가 합니다.</p>
+        <span class="btn primary lg">자료 한 번에 보내기</span>
+      </div>
+      <div class="choice" data-mode="step" role="button" tabindex="0">
+        <div class="illu"><svg class="ic" aria-hidden="true"><use href="#i-steps"/></svg></div>
+        <h3>단계별로 진행하기</h3>
+        <p>메인 → 메뉴 구성 → 페이지별 자료를<br>직접 정리해서 입력합니다.</p>
+        <span class="btn secondary lg">직접 정리하기</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ② 통으로 보내기 (작성중) -->
+<section class="screen" id="bulk">
+  <div class="wrap fit">
+    <div class="returned hide" id="returnedNote"></div>
+    <div class="title-row">
+      <h1 class="page-title">자료 한 번에 보내기</h1>
+      <button class="link" data-mode="step">직접 정리할게요 → 단계별 진행</button>
+    </div>
+    <div class="bulk-grid">
+    <div class="bulk-files">
+    <div class="dropzone" id="dropzone" data-drop="bulk">
+      <div class="dz-icon"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg></div>
+      <p class="dz-title">파일이나 폴더를 여기에 끌어다 놓거나, <label class="browse">클릭해서 선택<input type="file" multiple hidden id="filePick" data-pick="bulk"></label>하세요</p>
+      <span class="dz-sub">사진, 문서, 기존 홈페이지 자료, 주보·브로슈어 등 무엇이든 괜찮습니다</span>
+      <span class="dz-limit">한 번에 최대 100개 · 파일당 1GB까지</span>
+    </div>
+    <div class="files-head hide" id="filesHead">올린 파일 <b id="filesCount">0</b>개</div>
+    <ul class="thumbs" id="fileList"></ul>
+    </div>
+    <div class="bulk-side">
+      <div class="bulk-main hide" id="bulkMain"></div>
+      <label class="q" for="bulkMemo">원하시는 홈페이지를 자유롭게 설명해 주세요 <small>(선택)</small></label>
+      <textarea id="bulkMemo" placeholder="예) 따뜻한 분위기로 해주세요. 메뉴는 교회소개, 예배안내, 교회소식 정도면 좋겠어요."></textarea>
+      <span class="muted small">작성 중인 내용은 임시 저장됩니다 · 보내기 전까지 수정 가능</span>
+      <button class="btn primary lg" id="bulkSubmit">자료 보내기</button>
+    </div>
+    </div>
+  </div>
+</section>
+
+<!-- ③ 대기 화면 (고객·직원 공통, 직원은 관리 패널 추가) -->
+<section class="screen" id="wait">
+  <div class="wrap narrow">
+    <!-- 직원 전용 관리 패널 -->
+    <div class="staff-panel hide" id="staffPanel">
+      <div class="sp-head"><b>직원 관리</b></div>
+      <div id="spProcessing">
+        <button class="btn danger" id="btnStop">강제 중단</button>
+      </div>
+      <div id="spAiDone" class="hide">
+        <p><b>정리 완료</b></p>
+        <button class="btn" id="btnReview">기존 화면에서 결과 확인</button>
+        <button class="btn primary" id="btnPublish">검증 완료 · 고객 공개</button>
+      </div>
+      <div id="spStopped" class="hide">
+        <p><b>중단됨</b> · 사유: <span id="stopReasonView"></span></p>
+        <button class="btn" id="btnReturn">고객에게 되돌리기 (수정 후 다시 보내기)</button>
+        <button class="btn primary" id="btnManual">직원이 직접 정리 (단계별 전환)</button>
+      </div>
+      <div id="spManual" class="hide">
+        <p><b>직원 직접 정리 중</b></p>
+        <button class="btn" id="btnReview2">기존 화면에서 정리하기</button>
+        <button class="btn primary" id="btnPublish2">검증 완료 · 고객 공개</button>
+      </div>
+      <ul class="log" id="log"></ul>
+    </div>
+    <div class="wait-card">
+      <div class="spinner" id="waitIcon"><svg class="ic big" data-i="clock" aria-hidden="true"><use href="#i-clock"/></svg><svg class="ic big hide" data-i="pause" aria-hidden="true"><use href="#i-pause"/></svg><svg class="ic big hide" data-i="check" aria-hidden="true"><use href="#i-check-circle"/></svg></div>
+      <h1 class="page-title" id="waitTitle">보내주신 자료를 정리하고 있습니다</h1>
+      <p id="waitDesc" class="muted"></p>
+      <ol class="track" id="track">
+        <li data-k="submitted"><span class="tl">자료 접수</span><small class="ts"></small></li>
+        <li data-k="processing"><span class="tl" id="trackProc">자료 정리</span><small class="ts"></small></li>
+        <li data-k="aiDone"><span class="tl">담당자 확인</span><small class="ts"></small></li>
+        <li data-k="published"><span class="tl">공개</span><small class="ts"></small></li>
+      </ol>
+      <div class="info-card">
+        <b id="infoTitle">처리 기간</b>
+        <p id="dueBox"></p>
+      </div>
+
+      <!-- 카드 안 하위 단락: ① 필수정보 → ② 보내신 자료 -->
+      <div class="card-sec ess-row" id="essCta">
+        <div><b>기다리시는 동안 필수정보를 입력해 주세요</b>
+          <p>도메인·사업자·결제 정보는 정리 작업과 별개로 지금 입력하실 수 있습니다.</p></div>
+        <button class="btn primary" data-go="essential">필수정보 입력하기</button>
+      </div>
+      <div class="card-sec">
+        <div class="sec-head"><b>보내신 자료</b><span>읽기 전용</span></div>
+        <ul class="thumbs sm" id="sentList"></ul>
+        <div class="memo-ro" id="sentMemo"></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ④ 단계별 진행 (기존 화면) -->
+<section class="screen" id="step">
+  <div class="wrap fit">
+    <div class="reopen-note hide" id="reopenNote"><b>담당자 보완 요청</b><p id="reopenText"></p><span class="small">내용을 보완하신 뒤 아래 [자료 등록 마치기]를 다시 눌러 주세요.</span></div>
+    <div class="published hide" id="publishedNote"><span>✔ 보내주신 자료를 메뉴·페이지로 정리했습니다. <b id="checkLeft"></b></span></div>
+    <div class="reviewing hide" id="reviewingNote">직원 검증 중 — 이 내용은 아직 고객에게 공개되지 않았습니다.</div>
+    <!-- 맨 윗줄: 필수정보 알림(왼쪽) · 방식 전환 버튼(오른쪽) -->
+    <div class="step-top">
+      <div class="ess-tip" id="essTip"><span><b id="essTipCount">필수정보 4개가 남아 있습니다.</b> 홈페이지 자료와 별개로 편하실 때 입력하세요. 제작 일정은 필수정보까지 모두 입력하시면 배정됩니다.</span> <button class="tip-link" data-go="essential">남은 필수정보 입력하기</button></div>
+      <button class="btn outline sm" id="toBulk" data-mode="bulk"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg>자료 한 번에 보내기</button>
+    </div>
+    <div class="title-row">
+      <!-- 단계 진행 표시: 1 메인 → 2 메뉴 구성 → 3 페이지별 자료, 단계마다 완료/미완료와 남은 일 -->
+      <ol class="stepper" id="stepTabs" aria-label="자료 입력 단계">
+        <li data-s="main"></li><li data-s="sitemap"></li><li data-s="sub"></li>
+      </ol>
+      <div class="row-links">
+        <button class="link" id="stepBack">← 안내 화면</button>
+      </div>
+    </div>
+    <p class="step-hint hide" id="stepHint"></p>
+    <div class="step-body" id="stepBody"></div>
+    <!-- 직원: 단위(메인·메뉴 구성·페이지)별 검수완료 / 보완요청 — 기존 화면 기능 유지 -->
+    <div class="staff-bar hide" id="staffBar">
+      <b id="sbUnit"></b><span class="sb-state" id="sbState"></span>
+      <input id="sbComment" placeholder="보완 요청 코멘트 (고객 화면에 표시)" aria-label="보완 요청 코멘트">
+      <button class="btn sm warn-o" id="sbFix" disabled>보완요청</button>
+      <button class="btn sm primary" id="sbOk">검수완료</button>
+    </div>
+    <div class="finish-row" id="finishRow">
+      <span class="save-state" id="saveState"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg><span id="saveText">입력한 내용은 자동 저장됩니다</span></span>
+      <span class="muted small" id="finishHint"></span>
+      <button class="btn" id="btnNext"></button>
+      <button class="btn primary lg" id="btnFinish">자료 등록 마치기</button>
+    </div>
+  </div>
+</section>
+
+<!-- ④-2 최종 검수 대기 (두 방식 공통) -->
+<section class="screen" id="review">
+  <div class="wrap narrow">
+    <div class="staff-panel hide" id="rvStaffPanel">
+      <div class="sp-head"><b>직원 검수</b></div>
+      <p class="sp-marks" id="rvMarks"></p>
+      <button class="btn" id="btnRvView">기존 화면에서 자료 확인</button>
+      <button class="btn warn-o" id="btnReopen">보완 요청 · 다시 열기</button>
+      <button class="btn primary" id="btnComplete">검수 완료 · 전체 완료</button>
+      <ul class="log" id="rvLog"></ul>
+    </div>
+    <div class="wait-card">
+      <div class="spinner"><svg class="ic big" aria-hidden="true"><use href="#i-search"/></svg></div>
+      <h1 class="page-title" id="rvTitle">담당자가 등록하신 자료를 검수하고 있습니다</h1>
+      <p class="muted" id="rvDesc">검수가 끝날 때까지는 자료를 수정할 수 없습니다. 보충이 필요하면 담당자가 코멘트와 함께 다시 열어 드립니다.</p>
+      <ol class="track" id="rvTrack">
+        <li class="done"><span class="tl">자료 등록</span><small class="ts">완료</small></li>
+        <li class="cur"><span class="tl">담당자 검수</span><small class="ts">진행 중</small></li>
+        <li><span class="tl">전체 완료</span><small class="ts">대기</small></li>
+      </ol>
+      <div class="info-card"><b>검수 기간 · <span id="rvRound"></span></b><p id="rvDue"></p></div>
+
+      <div class="card-sec ess-row" id="rvEssCta">
+        <div><b>기다리시는 동안 필수정보를 입력해 주세요</b>
+          <p>검수와 별개로 지금 입력하실 수 있습니다.</p></div>
+        <button class="btn primary" data-go="essential">필수정보 입력하기</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑤ 완료 -->
+<section class="screen" id="done">
+  <div class="wrap narrow">
+    <div class="wait-card">
+      <div class="spinner ok"><svg class="ic big" aria-hidden="true"><use href="#i-check-circle"/></svg></div>
+      <h1 class="page-title">자료 수집이 모두 완료되었습니다</h1>
+      <p class="muted">담당자 검수까지 끝났습니다. 수고 많으셨습니다.</p>
+      <ol class="track all-done"><li class="done">자료 등록</li><li class="done">담당자 검수</li><li id="doneEssStep">필수정보</li><li id="doneSchedStep">제작 일정 배정</li></ol>
+      <div class="due" id="doneMsg"></div>
+      <p class="done-staff">자료수집 담당자 <b id="doneStaffName"></b> · 대표번호 내선 <b id="doneStaffExt"></b>번</p>
+      <div class="done-act"><button class="btn primary" id="doneEssBtn" data-go="essential">남은 필수정보 입력하기</button>
+        <button class="btn" id="doneBack">등록한 자료 보기 (읽기 전용)</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑥ 필수정보: 어느 화면에서든 여는 옆 패널 -->
+<div class="drawer-dim hide" id="drawerDim"></div>
+<aside class="drawer" id="essDrawer" role="dialog" aria-modal="true" aria-label="필수정보">
+  <div class="drawer-head">
+    <div><h2>필수정보</h2><p class="muted">하던 작업은 그대로 있습니다. 항목별로 따로 저장할 수 있어요.</p></div>
+    <button class="icon-btn" id="drawerClose" aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>닫기</button>
+  </div>
+  <div class="drawer-prog"><div class="bar"><i id="drawerBar"></i></div><span id="drawerCount">0 / 4 완료</span></div>
+  <div class="ess-list" id="essList"></div>
+  <p class="muted small drawer-foot">제작 일정은 필수정보까지 모두 입력하시면 배정됩니다.</p>
+</aside>
+
+<!-- 보내기 확인 모달 -->
+<div class="modal hide" id="confirmModal">
+  <div class="modal-box">
+    <h3>자료를 최종 제출하시겠습니까?</h3>
+    <div class="sum" id="confirmSum"></div>
+    <ul class="warn-list">
+      <li><b>제출한 원본 자료는 정리가 진행되는 동안 수정하거나 추가할 수 없습니다.</b></li>
+      <li>자료 정리는 <b>영업일 기준 1일</b> 정도 소요됩니다. 완료 예정: <b id="confirmDue"></b></li>
+      <li>담당자가 정리 내용을 확인한 후 결과가 공개됩니다. <b>공개된 내용은 직접 확인하고 수정하실 수 있습니다.</b></li>
+      <li>기다리시는 동안에도 필수정보는 입력하실 수 있습니다.</li>
+    </ul>
+    <label class="agree"><input type="checkbox" id="agreeChk"> 제출 후 제한 사항을 확인했으며, 자료를 최종 제출합니다.</label>
+    <div class="modal-act"><button class="btn" id="confirmCancel">취소</button><button class="btn primary" id="confirmOk" disabled>자료 보내기 확정</button></div>
+  </div>
+</div>
+
+<!-- 자료 등록 마치기 확인 모달 (고객) -->
+<div class="modal hide" id="finishModal">
+  <div class="modal-box">
+    <h3>자료 등록을 마치시겠습니까?</h3>
+    <div class="sum" id="finishSum"></div>
+    <ul class="warn-list">
+      <li><b>제출하면 담당자 검수가 끝날 때까지 자료를 수정할 수 없습니다.</b></li>
+      <li>검수는 <b>영업일 기준 1일</b> 정도 소요됩니다. 완료 예정: <b id="finishDue"></b></li>
+      <li>보충이 필요하면 담당자가 <b>코멘트와 함께 다시 열어 드립니다.</b></li>
+      <li>검수 중에도 필수정보는 입력하실 수 있습니다.</li>
+    </ul>
+    <p class="block-note hide" id="finishBlock">메인 디자인을 아직 고르지 않았습니다. [메인] 단계에서 제공 샘플 중 하나를 골라 주세요.</p>
+    <label class="agree"><input type="checkbox" id="finishAgree"> 위 내용을 확인했으며, 자료 등록을 마칩니다.</label>
+    <div class="modal-act"><button class="btn" id="finishCancel">취소</button><button class="btn primary" id="finishOk" disabled>제출하기</button></div>
+  </div>
+</div>
+
+<!-- 보완 요청 모달 (직원) -->
+<div class="modal hide" id="reopenModal">
+  <div class="modal-box">
+    <h3>보완 요청 · 고객에게 다시 열기</h3>
+    <p class="muted small">이 코멘트는 <b>고객 화면 상단에 그대로 표시</b>됩니다. 무엇을 어디에 보충해야 하는지 구체적으로 적어 주세요.</p>
+    <textarea id="reopenText2" rows="4" placeholder="예) 교회소개 > 연혁 페이지에 2020년 이후 내용이 빠져 있습니다. 추가해 주세요."></textarea>
+    <div class="modal-act"><button class="btn" id="reopenCancel">취소</button><button class="btn primary" id="reopenOk" disabled>다시 열기</button></div>
+  </div>
+</div>
+
+<!-- 강제 중단 모달 (직원) -->
+<div class="modal hide" id="stopModal">
+  <div class="modal-box">
+    <h3>AI 정리를 강제 중단합니다</h3>
+    <p class="muted small">중단 사유는 처리 이력에 기록됩니다. <b>고객에게 자료를 되돌리는 경우 이 내용이 고객 화면에 그대로 표시되므로</b>, 고객이 이해할 수 있도록 작성해 주세요.</p>
+    <textarea id="stopReason" rows="3" placeholder="예) 자료에 타 업체 홈페이지가 섞여 있어 고객 확인 필요"></textarea>
+    <div class="modal-act"><button class="btn" id="stopCancel">취소</button><button class="btn danger" id="stopOk" disabled>중단</button></div>
+  </div>
+</div>
+
+<!-- 파일 미리보기 -->
+<div class="lightbox hide" id="lightbox" role="dialog" aria-modal="true" aria-label="파일 미리보기">
+  <div class="lb-top"><b id="lbName"></b><span id="lbIdx"></span>
+    <button class="icon-btn" id="lbClose" aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>닫기</button></div>
+  <div class="lb-body">
+    <button class="lb-nav" id="lbPrev" aria-label="이전 파일"><svg class="ic" aria-hidden="true"><use href="#i-chev-l"/></svg></button>
+    <div class="lb-stage" id="lbStage"></div>
+    <button class="lb-nav" id="lbNext" aria-label="다음 파일"><svg class="ic" aria-hidden="true"><use href="#i-chev-r"/></svg></button>
+  </div>
+</div>
+
+<!-- 교회 측 담당자 정보 수정 -->
+<div class="modal hide" id="contactModal">
+  <div class="modal-box">
+    <h3>우리 교회 담당자 정보</h3>
+    <p class="muted small">자료 진행과 관련해 연락받으실 분입니다.</p>
+    <div class="ess-form cm-form">
+      <label for="cmName">이름</label><input id="cmName">
+      <label for="cmPhone">연락처</label><input id="cmPhone" inputmode="tel">
+      <label for="cmMail">이메일</label><input id="cmMail" type="email">
+    </div>
+    <div class="modal-act"><button class="btn" id="cmCancel">취소</button><button class="btn primary" id="cmSave">저장</button></div>
+  </div>
+</div>
+
+<!-- 직원: 교회 담당자에게 문자 / 메일 보내기 -->
+<div class="modal hide" id="sendModal">
+  <div class="modal-box">
+    <h3 id="sdTitle"></h3>
+    <div class="send-to"><span>받는 사람</span><b id="sdTo"></b></div>
+    <input id="sdSubject" class="sd-subject" placeholder="제목" aria-label="메일 제목">
+    <textarea id="sdBody" rows="5" aria-label="보낼 내용"></textarea>
+    <p class="muted small" id="sdCount"></p>
+    <div class="modal-act"><button class="btn" id="sdCancel">취소</button><button class="btn primary" id="sdOk" disabled>보내기</button></div>
+  </div>
+</div>
+
+<div class="toast hide" id="toast" role="status"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg><span id="toastText"></span></div>
+
+<script src="catalog.js"></script>
+<script src="step.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
