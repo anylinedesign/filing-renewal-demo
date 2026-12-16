@@ -1048,3 +1048,44 @@ span.pk-thumb{display:block;position:relative}
 
 /* rev.58 — 자료 한 번에 보내기 가로 너비 약 70% (1180 → 830px) */
 #bulk .wrap.fit{max-width:830px}
+
+/* rev.59 — 중단 후 직원 기능: 주기능 2개 + 직접 정리는 보조 링크 */
+.sp-acts{display:flex;gap:8px;flex-wrap:wrap}
+.sp-sub-link{display:inline-block;margin-top:10px;border:0;background:none;padding:0;font:inherit;font-size:13px;color:#a8a29e;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sp-sub-link:hover{color:#e7e5e4}
+
+/* rev.61 — 직원: 상태 안내와 단위 검수 입력을 상단 한 상자로 */
+.staff-top{background:#1c1917;color:#fff;border-radius:var(--r-md);margin-bottom:12px;overflow:hidden}
+.staff-top:not(:has(> :not(.hide))){display:none}
+#step .staff-top .reviewing{background:none;border-radius:0;margin:0;padding:9px 14px}
+.staff-top .staff-bar{margin:0;border-radius:0;background:none;padding:8px 12px 10px}
+.staff-top .reviewing:not(.hide) + .staff-bar:not(.hide){border-top:1px solid #44403c}
+.wrap.flow .staff-top .staff-bar{position:static}
+
+/* rev.63 — 처리 상태 표시 (AI정리·검수중·보완요청·검수완료) */
+.st-tag{flex:none;display:inline-block;font-style:normal;font-size:11px;font-weight:700;line-height:1;padding:3px 6px;border-radius:4px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.st-tag.ai{background:#ede9fe;color:#6d28d9}
+.st-tag.ing{background:#e0f2fe;color:#0369a1}
+.st-tag.fix{background:#ffedd5;color:#c2410c}
+.st-tag.ok{background:var(--brand-50);color:var(--brand-700)}
+.tree-item .st-tag{margin-left:auto}
+.tree-item .st-tag + small{margin-left:6px;min-width:34px;text-align:right}
+.tree-item .st-tag + small,.tree-item > small{width:44px;min-width:44px;text-align:right;flex:none}
+
+/* rev.64 — AI정리 표시 유지(검수 상태와 함께) · 왼쪽 페이지 목록 넓게 */
+.g-sub{grid-template-columns:330px minmax(0,1fr)}
+.st-tags{margin-left:auto;display:inline-flex;gap:3px;flex:none}
+.st-tags .st-tag{margin-left:0}
+.tree-item .st-tags + small{width:44px;min-width:44px;text-align:right;flex:none;margin-left:6px}
+.tree-item .st-tags{width:116px;justify-content:flex-start}
+.tree-item .st-tags + small,.tree-item > small{width:52px;min-width:52px;white-space:nowrap}
+.tree-item .ti-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g-sub{grid-template-columns:370px minmax(0,1fr)}
+
+/* rev.65 — 게시판: 기본 스킨 선택 상태 카드 (프로그램과 같은 모양) */
+.board-sel{max-width:560px;gap:10px}
+
+/* rev.68 — 직원 검증: 상단 상자 안내줄 오른쪽에 [검증 완료 · 고객 공개] */
+.staff-top .reviewing{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.staff-top .reviewing:not(.hide){display:flex}
+.staff-top .reviewing .btn{flex:none}

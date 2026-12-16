@@ -35,7 +35,7 @@ window.createStepUI = function (ctx) {
     custom: { pickMain: false, mix: false, samples: false },
   };
   const svc = () => SVC[S().svc] || SVC.select;
-  const PAGE_DEFAULT = { sample: "", pickSample: false, pickSkin: false, skin: "", program: "", pskin: "", link: "", target: "_self", content: "", note: "", files: [] };
+  const PAGE_DEFAULT = { sample: "", pickSample: false, pickSkin: false, pickBoard: false, skin: "", program: "", pskin: "", link: "", target: "_self", content: "", note: "", files: [] };
 
   let seq = 100;
   const nid = () => ++seq;
@@ -45,7 +45,7 @@ window.createStepUI = function (ctx) {
   const menusEdited = () => menuShape(S().menus) !== menuShape(DEFAULT_MENUS());
   const DEFAULT_MENUS = () => [
     { id: nid(), name: "교회소개", subs: [sub("인사말", "design"), sub("교회연혁", "design"), sub("섬기는 사람들", "module"), sub("오시는 길", "module")] },
-    { id: nid(), name: "예배안내", subs: [sub("예배시간", "module"), sub("주보", "board")] },
+    { id: nid(), name: "예배안내", subs: [sub("예배시간", "design"), sub("주보", "board")] },
     { id: nid(), name: "교회소식", subs: [sub("교회소식", "board"), sub("행사사진", "board")] },
     { id: nid(), name: "다음세대", subs: [sub("교회학교", "design"), sub("유치부", "design", 1), sub("청년부", "design")] },
   ];
@@ -72,7 +72,7 @@ window.createStepUI = function (ctx) {
   function pageDone(s) {
     const p = pageOf(s.id);
     if (s.type === "design") return !!(p.content.trim() || p.files.length);
-    if (s.type === "board") return !!p.skin;
+    if (s.type === "board") return true;   // 게시판은 기본 스킨이 항상 선택된 상태
     if (s.type === "module") return !!p.program;
     if (s.type === "link") return !!p.link.trim();
     return false;
@@ -96,7 +96,7 @@ window.createStepUI = function (ctx) {
   const setMain = (patch) => ctx.set({ main: { ...S().main, ...patch } });
   const setPage = (id, patch) => ctx.set({ pages: { ...S().pages, [id]: { ...pageOf(id), ...patch } } });
   const closeModals = () => { if (S().ui.mainPick) { setUi({ mainPick: false }); return; }   // 메인 디자인 모달 · 페이지 샘플/프로그램 디자인 모달
-    setPage(curPageId(), { pickSample: false, pickSkin: false }); };
+    setPage(curPageId(), { pickSample: false, pickSkin: false, pickBoard: false }); };
   const setUi = (patch) => ctx.nav({ ui: { ...S().ui, ...patch } });  // 화면 이동만 (저장 표시 없음)
   const mapMenus = (fn) => ctx.set({ menus: S().menus.map(fn) });
   const normDepth = (subs) => subs.map((s, i) => (i === 0 && s.depth ? { ...s, depth: 0 } : s));  // 맨 위 3단은 부모가 없으므로 2단으로
@@ -301,11 +301,25 @@ window.createStepUI = function (ctx) {
   }
 
   // ---------- ③ 페이지별 자료 ----------
+  // 단위별 처리 상태 (기존 사이트의 검수AI·검수중·보완요청·검수완료 표시와 같은 뜻)
+  // 정리 주체(AI정리·직원정리)는 검수 뒤에도 남기고, 검수 상태는 따로 표시
+  const originOf = () => { const st = S();
+    return st.mode === "bulk" && ["aiDone", "manual", "published"].includes(st.bulkStatus) ? ["ai", st.bulkStatus === "manual" ? "직원정리" : "AI정리"] : null; };
+  function reviewOf(key) {
+    const st = S(), m = st.marks[key];
+    if (m && m.st === "fix") return ["fix", "보완요청"];
+    if (m && m.st === "ok") return ["ok", "검수완료"];
+    if (st.review === "reviewing") return ["ing", "검수중"];
+    return null;
+  }
+  const unitStatus = (key) => reviewOf(key) || originOf();   // 한 개만 보여 줄 곳(직원 검수줄)용
+  const statusTags = (key) => [originOf(), reviewOf(key)].filter(Boolean).map((u) => h("em", { class: "st-tag " + u[0] }, u[1]));
+  const statusTag = (key) => { const t = statusTags(key); return t.length ? h("span", { class: "st-tags" }, t) : ""; };
   function tree(curId) {
     const marks = S().marks;
     return S().menus.map((m) => h("div", { class: "tree-g" }, h("b", {}, m.name),
       h("ul", {}, m.subs.map((s) => h("li", {}, h("button", { type: "button", class: "tree-item" + (s.id === curId ? " on" : "") + (s.depth ? " d1" : ""), "data-act": "page", "data-id": s.id },
-        h("i", { class: "dot " + (marks[s.id] && marks[s.id].st === "fix" ? "fix" : pageDone(s) ? "ok" : "") }), h("span", { class: "ti-name" }, s.name), h("small", {}, TYPE_SHORT[s.type])))))));
+        h("i", { class: "dot " + (marks[s.id] && marks[s.id].st === "fix" ? "fix" : pageDone(s) ? "ok" : "") }), h("span", { class: "ti-name" }, s.name), statusTag(s.id), h("small", {}, TYPE_SHORT[s.type])))))));
   }
   // 페이지 이름과 가장 가까운 샘플 분류 (예: 인사말 → 인사말)
   function guessCat(name) {
@@ -320,10 +334,10 @@ window.createStepUI = function (ctx) {
     if (sel) return h("div", { class: "picked big page main-hero content-hero on" },
       h("span", { role: "button", tabindex: "0", class: "pk-thumb wide", "data-pv": `cat:page|${selIdx}`, "aria-label": "선택한 샘플 크게 보기" }, h("img", { src: pageThumb(sel.code), alt: "" }), h("span", { class: "pk-zoom" }, icon("search"))),
       h("div", {}, h("small", { class: "pk-label" }, "선택한 페이지 샘플"), h("b", {}, sel.code),
-        h("small", {}, "메인 디자인 컨셉에 맞춰 제작합니다."),
+        h("small", {}, "선택하신 샘플을 참고하여 메인 디자인 컨셉에 맞게 제작합니다."),
         ro ? "" : h("span", { class: "picked-acts" },
           h("button", { type: "button", class: "text-link", "data-act": "samplePick" }, "샘플 변경"),
-          h("button", { type: "button", class: "text-link muted-t", "data-act": "sampleClear" }, "선택 해제"))));
+          h("button", { type: "button", class: "text-link muted-t", "data-act": "sampleClear" }, "선택 해제하고 디자이너에게 맡기기"))));
     return h("div", { class: "picked big page none-ok main-hero content-hero" },   // 고르기 전: 기본값(디자이너 제작)을 카드로, 샘플 고르기는 글자 링크
       h("div", {}, h("small", { class: "pk-label" }, "페이지 디자인"), h("b", {}, "선택하신 메인 디자인에 맞게 담당 디자이너가 알아서 제작합니다"),
         ro ? "" : h("span", { class: "picked-acts" }, h("button", { type: "button", class: "text-link", "data-act": "samplePick" }, "원하는 샘플 직접 고르기"))));
@@ -383,8 +397,25 @@ window.createStepUI = function (ctx) {
           h("button", { type: "button", class: "btn primary", "data-act": "sampleClose" }, "선택 완료"))));
   }
   function typeDetail(s, p, ro) {
-    if (s.type === "board") return [fld("게시판 디자인", h("div", { class: "opts img-grid tall" + (p.skin ? " has-pick" : "") }, CAT.board.map((x, i) => imgCard({
-      act: "skin", v: x.dir, on: p.skin === x.dir, img: boardThumb(x.dir), name: x.name || x.dir, zoom: `cat:board|${i}` }))), "grow")];
+    if (s.type === "board") {   // 프로그램과 같이: 기본 스킨이 선택된 상태로 표시, 바꿀 때만 모달
+      const i = Math.max(0, CAT.board.findIndex((x) => x.dir === p.skin)), b = CAT.board[i], changed = !!p.skin && i > 0;
+      const card = h("div", { class: "prog-sel on board-sel" },
+        h("small", { class: "ps-label" }, icon("check-circle"), "게시판 디자인"),
+        h("div", { class: "picked big page ps-skin" },
+          h("span", { role: "button", tabindex: "0", class: "pk-thumb wide", "data-pv": `cat:board|${i}`, "aria-label": "선택한 게시판 디자인 크게 보기" }, h("img", { src: boardThumb(b.dir), alt: "" }), h("span", { class: "pk-zoom" }, icon("search"))),
+          h("div", {}, h("small", { class: "pk-label" }, changed ? "선택한 디자인" : "기본 디자인"), h("b", {}, b.name || b.dir),
+            h("small", {}, `게시판 · 디자인 ${CAT.board.length}종`),
+            ro ? "" : h("button", { type: "button", class: "btn outline sm", "data-act": "boardPick" }, "디자인 변경"))));
+      const modal = p.pickBoard && !ro ? h("div", { class: "modal sample-modal", "data-act": "sampleBackdrop", role: "dialog", "aria-modal": "true", "aria-label": "게시판 디자인 고르기" },
+        h("div", { class: "modal-box sample-box open fit" },
+          h("div", { class: "sb-head" }, h("div", {}, h("h3", {}, "게시판 디자인 고르기"), h("small", { class: "muted" }, s.name)),
+            h("button", { type: "button", class: "ibtn", "data-act": "sampleClose", "aria-label": "닫기" }, icon("x"))),
+          h("div", { class: "opts img-grid tall has-pick" }, CAT.board.map((x, j) => imgCard({
+            act: "skin", v: x.dir, on: b.dir === x.dir, img: boardThumb(x.dir), name: x.name || x.dir, zoom: `cat:board|${j}` }))),
+          h("div", { class: "modal-act" }, h("span", { class: "sm-sel" }, "선택: ", h("b", {}, b.name || b.dir)),
+            h("button", { type: "button", class: "btn primary", "data-act": "sampleClose" }, "선택 완료")))) : "";
+      return [card, modal];
+    }
     if (s.type === "module") {
       const mod = findModule(p.program);
       // 한 줄: 왼쪽 프로그램 고르기 · 오른쪽 선택 결과(프로그램 + 화면 디자인)
@@ -432,7 +463,7 @@ window.createStepUI = function (ctx) {
   let lastKey = "";
   function structureKey(ro) {
     const st = S(), p = pageOf(curPageId());
-    return JSON.stringify([st.step, ro, st.role, st.svc, st.ui, st.menus, st.marks, st.main.design, st.main.files.map((f) => f.id),
+    return JSON.stringify([st.step, ro, st.role, st.svc, st.review, st.bulkStatus, st.mode, st.ui, st.menus, st.marks, st.main.design, st.main.files.map((f) => f.id),
       { ...p, content: "", note: "", link: "", files: p.files.map((f) => f.id) }]);
   }
   function render(ro) {
@@ -501,10 +532,11 @@ window.createStepUI = function (ctx) {
     mainPick: () => setUi({ mainPick: true }),
     samplePick: () => setPage(curPageId(), { pickSample: true }),
     sampleClear: () => setPage(curPageId(), { sample: "", pickSample: false }),
-    skin: (v) => setPage(curPageId(), { skin: pageOf(curPageId()).skin === v ? "" : v }),   // 다시 누르면 선택 해제
+    skin: (v) => setPage(curPageId(), { skin: v }),   // 게시판 디자인은 항상 하나가 선택된 상태
     program: (v) => { const m = findModule(v); setPage(curPageId(), { program: v, pskin: m && m.skins[0] ? m.skins[0].dir : "" }); },
     pskin: (v) => setPage(curPageId(), { pskin: v }),   // 프로그램 디자인은 항상 하나가 선택된 상태
     skinPick: () => setPage(curPageId(), { pickSkin: true }),
+    boardPick: () => setPage(curPageId(), { pickBoard: true }),
     target: (v) => setPage(curPageId(), { target: v }),
   };
   document.addEventListener("keydown", (e) => {
@@ -604,6 +636,20 @@ window.createStepUI = function (ctx) {
   });
 
   // 직원 검수 표시: 단위 = "main" | "sitemap" | 페이지 id
+  // AI 정리: 프로그램 페이지의 프로그램을 페이지 이름으로 골라 두고, 화면 디자인은 기본(첫 번째)으로 — 이미 고른 곳은 그대로
+  const AI_PROGRAM = [["생방송", "live"], ["방송", "vod"], ["설교", "vod"], ["영상", "vod"], ["섬기는", "people"], ["교역자", "people"], ["연혁", "history"],
+    ["오시는", "map"], ["약도", "map"], ["찾아오", "map"], ["예배신청", "worship"], ["일정", "schedule"], ["행사", "schedule"], ["달력", "schedule"],
+    ["사역", "business"], ["식단", "carte"], ["블로그", "blog"], ["방명록", "visitor"], ["웹진", "webzine"], ["FAQ", "faq"], ["자주", "faq"],
+    ["추천", "linkSite"], ["성경", "mcCheyne"], ["예약", "mediReservation"], ["입학", "kidAdmission"], ["회원", "membership"]];
+  function aiPages() {
+    const st = S(), pages = { ...st.pages };
+    allSubs().filter((x) => x.type === "module").forEach((x) => {
+      const p = pageOf(x.id); if (p.program) return;
+      const hit = AI_PROGRAM.find(([k]) => x.name.replace(/\s/g, "").includes(k)), mod = hit && findModule(hit[1]);
+      if (mod) pages[x.id] = { ...p, program: mod.dir, pskin: mod.skins[0] ? mod.skins[0].dir : "" };
+    });
+    return pages;
+  }
   // 지금 있는 단위의 검수 표시만 (삭제된 페이지의 표시는 셈에서 제외)
   const liveMarks = () => { const st = S(), ids = new Set(allSubs().map((x) => String(x.id)));
     return Object.fromEntries(Object.entries(st.marks).filter(([k]) => k === "main" || k === "sitemap" || ids.has(String(k)))); };
@@ -619,5 +665,5 @@ window.createStepUI = function (ctx) {
     return !!t;
   }
 
-  return { initialState, pageOf, progress, render, renderBulkMain, onClick, liveMarks, menusEdited, unitKey, unitName, nextTodo, catalogList, PAGE_DEFAULT };
+  return { initialState, pageOf, progress, render, aiPages, renderBulkMain, unitStatus, statusTags, onClick, liveMarks, menusEdited, unitKey, unitName, nextTodo, catalogList, PAGE_DEFAULT };
 };

@@ -136,18 +136,19 @@
       </div>
       <div id="spAiDone" class="hide">
         <p><b>정리 완료</b></p>
-        <button class="btn" id="btnReview">기존 화면에서 결과 확인</button>
-        <button class="btn primary" id="btnPublish">검증 완료 · 고객 공개</button>
+        <button class="btn primary" id="btnReview">결과 확인하고 검증하기</button>
       </div>
       <div id="spStopped" class="hide">
-        <p><b>중단됨</b> · 사유: <span id="stopReasonView"></span></p>
-        <button class="btn" id="btnReturn">고객에게 되돌리기 (수정 후 다시 보내기)</button>
-        <button class="btn primary" id="btnManual">직원이 직접 정리 (단계별 전환)</button>
+        <p><b>중단됨</b> <span id="stopReasonView"></span></p>
+        <div class="sp-acts">
+          <button class="btn primary" id="btnReturn">고객 접수화면 열어주기</button>
+          <button class="btn" id="btnRestart">AI 자료 분석 다시 시작</button>
+        </div>
+        <button class="sp-sub-link" id="btnManual">직원이 직접 정리하기 (단계별 진행) →</button>
       </div>
       <div id="spManual" class="hide">
         <p><b>직원 직접 정리 중</b></p>
-        <button class="btn" id="btnReview2">기존 화면에서 정리하기</button>
-        <button class="btn primary" id="btnPublish2">검증 완료 · 고객 공개</button>
+        <button class="btn primary" id="btnReview2">정리하고 검증하기</button>
       </div>
       <ul class="log" id="log"></ul>
     </div>
@@ -187,7 +188,16 @@
   <div class="wrap fit">
     <div class="reopen-note hide" id="reopenNote"><b>담당자 보완 요청</b><p id="reopenText"></p><span class="small">내용을 보완하신 뒤 아래 [자료 등록 마치기]를 다시 눌러 주세요.</span></div>
     <div class="published hide" id="publishedNote"><span>✔ 보내주신 자료를 메뉴·페이지로 정리했습니다. <b id="checkLeft"></b></span></div>
-    <div class="reviewing hide" id="reviewingNote">직원 검증 중 — 이 내용은 아직 고객에게 공개되지 않았습니다.</div>
+    <!-- 직원: 상태 안내 + 단위 검수 입력을 상단 한 상자로 -->
+    <div class="staff-top">
+      <div class="reviewing hide" id="reviewingNote"><span id="reviewingText">직원 검증 중 · 고객 미공개</span><button class="btn sm primary hide" id="btnPublish">검증 완료 · 고객 공개</button></div>
+      <div class="staff-bar hide" id="staffBar">
+        <b id="sbUnit"></b><span class="sb-state" id="sbState"></span>
+        <input id="sbComment" placeholder="보완 요청 코멘트 (고객 화면에 표시)" aria-label="보완 요청 코멘트">
+        <button class="btn sm warn-o" id="sbFix" disabled>보완요청</button>
+        <button class="btn sm primary" id="sbOk">검수완료</button>
+      </div>
+    </div>
     <!-- 맨 윗줄: 필수정보 알림(왼쪽) · 방식 전환 버튼(오른쪽) -->
     <div class="step-top">
       <div class="ess-tip" id="essTip"><span><b id="essTipCount">필수정보 4개가 남아 있습니다.</b> 홈페이지 자료와 별개로 편하실 때 입력하세요. 제작 일정은 필수정보까지 모두 입력하시면 배정됩니다.</span> <button class="tip-link" data-go="essential">남은 필수정보 입력하기</button></div>
@@ -205,12 +215,6 @@
     <p class="step-hint hide" id="stepHint"></p>
     <div class="step-body" id="stepBody"></div>
     <!-- 직원: 단위(메인·메뉴 구성·페이지)별 검수완료 / 보완요청 — 기존 화면 기능 유지 -->
-    <div class="staff-bar hide" id="staffBar">
-      <b id="sbUnit"></b><span class="sb-state" id="sbState"></span>
-      <input id="sbComment" placeholder="보완 요청 코멘트 (고객 화면에 표시)" aria-label="보완 요청 코멘트">
-      <button class="btn sm warn-o" id="sbFix" disabled>보완요청</button>
-      <button class="btn sm primary" id="sbOk">검수완료</button>
-    </div>
     <div class="finish-row" id="finishRow">
       <span class="save-state" id="saveState"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg><span id="saveText">입력한 내용은 자동 저장됩니다</span></span>
       <span class="muted small" id="finishHint"></span>
@@ -326,9 +330,8 @@
 <div class="modal hide" id="stopModal">
   <div class="modal-box">
     <h3>AI 정리를 강제 중단합니다</h3>
-    <p class="muted small">중단 사유는 처리 이력에 기록됩니다. <b>고객에게 자료를 되돌리는 경우 이 내용이 고객 화면에 그대로 표시되므로</b>, 고객이 이해할 수 있도록 작성해 주세요.</p>
-    <textarea id="stopReason" rows="3" placeholder="예) 자료에 타 업체 홈페이지가 섞여 있어 고객 확인 필요"></textarea>
-    <div class="modal-act"><button class="btn" id="stopCancel">취소</button><button class="btn danger" id="stopOk" disabled>중단</button></div>
+    <p class="muted small">중단한 뒤 고객 접수화면을 다시 열어 주거나, AI 자료 분석을 다시 시작할 수 있습니다.</p>
+    <div class="modal-act"><button class="btn" id="stopCancel">취소</button><button class="btn danger" id="stopOk">중단</button></div>
   </div>
 </div>
 
