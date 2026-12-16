@@ -100,24 +100,27 @@
       <h1 class="page-title">자료 한 번에 보내기</h1>
       <button class="link" data-mode="step">직접 정리할게요 → 단계별 진행</button>
     </div>
-    <div class="bulk-grid">
-    <div class="bulk-files">
-    <div class="dropzone" id="dropzone" data-drop="bulk">
-      <div class="dz-icon"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg></div>
-      <p class="dz-title">파일이나 폴더를 여기에 끌어다 놓거나, <label class="browse">클릭해서 선택<input type="file" multiple hidden id="filePick" data-pick="bulk"></label>하세요</p>
-      <span class="dz-sub">사진, 문서, 기존 홈페이지 자료, 주보·브로슈어 등 무엇이든 괜찮습니다</span>
-      <span class="dz-limit">한 번에 최대 100개 · 파일당 1GB까지</span>
-    </div>
-    <div class="files-head hide" id="filesHead">올린 파일 <b id="filesCount">0</b>개</div>
-    <ul class="thumbs" id="fileList"></ul>
-    </div>
-    <div class="bulk-side">
+    <!-- 단계별 ① 메인과 같은 한 줄 흐름: 메인 디자인 → 첨부 파일 → 설명, 하단 줄에 [자료 보내기] -->
+    <div class="bulk-panel panel">
       <div class="bulk-main hide" id="bulkMain"></div>
-      <label class="q" for="bulkMemo">원하시는 홈페이지를 자유롭게 설명해 주세요 <small>(선택)</small></label>
-      <textarea id="bulkMemo" placeholder="예) 따뜻한 분위기로 해주세요. 메뉴는 교회소개, 예배안내, 교회소식 정도면 좋겠어요."></textarea>
-      <span class="muted small">작성 중인 내용은 임시 저장됩니다 · 보내기 전까지 수정 가능</span>
-      <button class="btn primary lg" id="bulkSubmit">자료 보내기</button>
+      <div class="fld">
+        <label>첨부 파일 (사진 · 문서 · 기존 홈페이지 자료 · 주보·브로슈어 등)</label>
+        <div class="dropzone" id="dropzone" data-drop="bulk">
+          <div class="dz-icon"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg></div>
+          <p class="dz-title">파일이나 폴더를 여기에 끌어다 놓거나, <label class="browse">클릭해서 선택<input type="file" multiple hidden id="filePick" data-pick="bulk"></label>하세요</p>
+          <span class="dz-limit">한 번에 최대 100개 · 파일당 1GB까지</span>
+        </div>
+        <div class="files-head hide" id="filesHead">올린 파일 <b id="filesCount">0</b>개</div>
+        <ul class="thumbs" id="fileList"></ul>
+      </div>
+      <div class="fld grow">
+        <label for="bulkMemo">원하시는 홈페이지를 자유롭게 설명해 주세요 <small class="muted">(선택)</small></label>
+        <textarea id="bulkMemo" placeholder="예) 따뜻한 분위기로 해주세요. 메뉴는 교회소개, 예배안내, 교회소식 정도면 좋겠어요."></textarea>
+      </div>
     </div>
+    <div class="finish-row bulk-finish">
+      <span class="save-state"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg>작성 중인 내용은 임시 저장됩니다 · 보내기 전까지 수정 가능</span>
+      <button class="btn primary lg" id="bulkSubmit">자료 보내기</button>
     </div>
   </div>
 </section>

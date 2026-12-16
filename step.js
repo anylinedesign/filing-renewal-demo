@@ -227,7 +227,7 @@ window.createStepUI = function (ctx) {
     const keep = host.querySelector("#mainGrid") ? host.querySelector("#mainGrid").scrollTop : 0;
     const hadModal = !!host.querySelector(".sample-modal");
     const picking = st.ui.mainPick && st.screen === "bulk";
-    host.replaceChildren(h("label", { class: "q" }, "메인 디자인 ", h("small", { class: "req" }, "(필수)")), mainPreview(false), picking ? mainModal() : "");
+    host.replaceChildren(mainPreview(false), picking ? mainModal() : "");
     if (picking) { applyFilter("mainGrid"); const g = host.querySelector("#mainGrid"); if (g) g.scrollTop = keep;
       if (!hadModal) host.querySelector(".picker-bar input").focus(); }
     else if (hadModal) { const o = host.querySelector('[data-act="mainPick"]'); if (o) o.focus(); }
@@ -317,16 +317,16 @@ window.createStepUI = function (ctx) {
   function sampleResult(p, ro, browsing) {
     if (!svc().samples) return "";   // 주문제작형: 페이지 디자인 칸 없음
     const sel = CAT.pageSamples.find((x) => x.code === p.sample), selIdx = CAT.pageSamples.indexOf(sel);
-    if (sel) return h("div", { class: "picked big page" },
+    if (sel) return h("div", { class: "picked big page main-hero content-hero on" },
       h("span", { role: "button", tabindex: "0", class: "pk-thumb wide", "data-pv": `cat:page|${selIdx}`, "aria-label": "선택한 샘플 크게 보기" }, h("img", { src: pageThumb(sel.code), alt: "" }), h("span", { class: "pk-zoom" }, icon("search"))),
       h("div", {}, h("small", { class: "pk-label" }, "선택한 페이지 샘플"), h("b", {}, sel.code),
         h("small", {}, "메인 디자인 컨셉에 맞춰 제작합니다."),
         ro ? "" : h("span", { class: "picked-acts" },
           h("button", { type: "button", class: "text-link", "data-act": "samplePick" }, "샘플 변경"),
           h("button", { type: "button", class: "text-link muted-t", "data-act": "sampleClear" }, "선택 해제"))));
-    return h("div", { class: "picked big page none-ok" },   // 고르기 전: 빈 썸네일 박스 없이 글과 버튼만
+    return h("div", { class: "picked big page none-ok main-hero content-hero" },   // 고르기 전: 기본값(디자이너 제작)을 카드로, 샘플 고르기는 글자 링크
       h("div", {}, h("small", { class: "pk-label" }, "페이지 디자인"), h("b", {}, "선택하신 메인 디자인에 맞게 담당 디자이너가 알아서 제작합니다"),
-        ro ? "" : h("button", { type: "button", class: "btn outline sm", "data-act": "samplePick" }, icon("search"), "원하는 샘플 직접 고르기")));
+        ro ? "" : h("span", { class: "picked-acts" }, h("button", { type: "button", class: "text-link", "data-act": "samplePick" }, "원하는 샘플 직접 고르기"))));
   }
   // 샘플 목록 — 고르는 동안만 왼쪽 칸에 나열
   function sampleList(s, p) {
