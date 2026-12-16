@@ -995,3 +995,27 @@ span.pk-thumb{display:block;position:relative}
 .fix-note b,.reopen-note b{font-size:14px;font-weight:800;color:var(--warn);letter-spacing:.01em}
 .fix-note p,.reopen-note p{margin:3px 0 0;font-size:15px;font-weight:600;color:var(--text);white-space:pre-wrap}
 .reopen-note .small{color:#9a3412}
+
+/* ===== rev.55 — 메인 디자인 칸 강조 · 낮은 화면에서 칸 안 스크롤 줄이기 ===== */
+/* 메인 디자인: 단계의 핵심 → 초록 테두리 카드 */
+.main-hero{border:1.5px solid var(--brand-600)!important;background:var(--brand-50)!important;border-radius:var(--r-lg)!important;padding:16px 20px!important;align-items:center!important;gap:18px!important}
+.main-hero.none-ok{border-style:dashed!important;justify-content:space-between}
+.main-hero .pk-label{font-size:13px;color:var(--brand-700);font-weight:800}
+.main-hero b{font-size:20px!important;color:var(--text)!important}
+.main-hero.on b{font-size:24px!important;font-weight:800}
+.main-hero > div > small:not(.pk-label){font-size:14px;color:var(--text-2)}
+.main-hero > .btn.primary{flex:none;min-height:46px;padding:0 22px;font-size:16px}
+.main-hero.on .pk-thumb.wide{width:200px;height:140px}
+.bulk-main .main-hero{padding:12px 14px!important;flex-wrap:wrap}
+.bulk-main .main-hero.on .pk-thumb.wide{width:130px;height:96px}
+.bulk-main .main-hero b{font-size:17px!important}
+/* 페이지 목록: 줄 간격 줄이기 */
+.tree{gap:6px}
+.tree-g > b{padding:0 8px 2px}
+.tree-item{padding:4px 8px;line-height:1.4}
+.legend{margin-bottom:2px}
+/* 디자인 페이지 내용칸: 남는 높이만 쓰고 최소 높이는 낮게 → 칸 안 스크롤 줄임 */
+.ed-grid.one.design .fld.grow{flex:1 1 0;min-height:96px;display:flex;flex-direction:column}
+.ed-grid.one.design .fld.grow textarea{flex:1;min-height:72px;height:auto}
+.ed-grid.one.design .fld.note textarea{min-height:56px;height:56px}
+.ed-grid.one.design .ed-col{gap:12px}

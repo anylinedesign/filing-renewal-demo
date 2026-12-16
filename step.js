@@ -192,13 +192,14 @@ window.createStepUI = function (ctx) {
   function mainPreview(ro) {
     const m = S().main, sel = CAT.main.find((d) => d.code === m.design), selIdx = CAT.main.indexOf(sel);
     return sel
-      ? h("div", { class: "picked big page" },
+      ? h("div", { class: "picked big page main-hero on" },
           h("span", { role: "button", tabindex: "0", class: "pk-thumb wide", "data-pv": `cat:main|${selIdx}`, "aria-label": "선택한 디자인 크게 보기" }, h("img", { src: mainThumb(sel.code), alt: "" }), h("span", { class: "pk-zoom" }, icon("search"))),
           h("div", {}, h("small", { class: "pk-label" }, "선택한 메인 디자인"), h("b", {}, sel.code), h("small", {}, sel.design),
-            ro ? "" : h("span", { class: "picked-acts" }, h("button", { type: "button", class: "text-link", "data-act": "mainPick" }, "다른 디자인 고르기"))))
-      : h("div", { class: "picked big page none-ok" },   // 고르기 전: 빈 썸네일 박스 없이 글과 버튼만
-          h("div", {}, h("small", { class: "pk-label" }, "메인 디자인"), h("b", {}, "메인 디자인을 골라 주세요"),
-            ro ? "" : h("button", { type: "button", class: "btn outline sm", "data-act": "mainPick" }, icon("search"), "메인 디자인 고르기")));
+            ro ? "" : h("span", { class: "picked-acts" }, h("button", { type: "button", class: "btn outline sm", "data-act": "mainPick" }, "다른 디자인 고르기"))))
+      : h("div", { class: "picked big page none-ok main-hero" },   // 고르기 전: 가장 먼저 할 일로 강조 (빈 썸네일 박스 없음)
+          h("div", {}, h("small", { class: "pk-label" }, "메인 디자인 · 필수"), h("b", {}, "메인 디자인을 골라 주세요"),
+            h("small", {}, `샘플 ${CAT.main.length}개 중 하나를 고르시면 홈페이지 첫 화면이 그 디자인으로 만들어집니다.`)),
+          ro ? "" : h("button", { type: "button", class: "btn primary", "data-act": "mainPick" }, icon("search"), "메인 디자인 고르기"));
   }
   function mainModal() {
     const m = S().main, rule = svc(), sel = CAT.main.find((d) => d.code === m.design);
