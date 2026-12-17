@@ -35,7 +35,7 @@ window.createStepUI = function (ctx) {
     custom: { pickMain: false, mix: false, samples: false },
   };
   const svc = () => SVC[S().svc] || SVC.select;
-  const PAGE_DEFAULT = { sample: "", pickSample: false, pickSkin: false, pickBoard: false, skin: "", program: "", pskin: "", link: "", target: "_self", content: "", note: "", files: [] };
+  const PAGE_DEFAULT = { sample: "", pickSample: false, pickSkin: false, pickBoard: false, skin: "", program: "", pskin: "", pskinPicked: false, link: "", target: "_self", content: "", note: "", files: [] };
 
   let seq = 100;
   const nid = () => ++seq;
@@ -383,9 +383,7 @@ window.createStepUI = function (ctx) {
         ro ? "" : h("span", { class: "picked-acts" },
           h("button", { type: "button", class: "text-link", "data-act": "samplePick" }, "샘플 변경"),
           h("button", { type: "button", class: "text-link muted-t", "data-act": "sampleClear" }, "선택 해제하고 디자이너에게 맡기기"))));
-    return h("div", { class: "picked big page none-ok main-hero content-hero" },   // 고르기 전: 기본값(디자이너 제작)을 카드로, 샘플 고르기는 글자 링크
-      h("div", {}, h("b", {}, "메인 디자인에 맞춰 디자이너가 제작합니다"),
-        ro ? "" : h("span", { class: "picked-acts" }, h("button", { type: "button", class: "text-link", "data-act": "samplePick" }, "샘플 직접 고르기"))));
+    return designRow("메인 디자인에 맞춰 디자이너가 제작합니다", ro ? "" : h("button", { type: "button", class: "text-link", "data-act": "samplePick" }, "샘플 직접 고르기"));
   }
   // 샘플 목록 — 고르는 동안만 왼쪽 칸에 나열
   function sampleList(s, p) {
@@ -424,15 +422,16 @@ window.createStepUI = function (ctx) {
         cur ? h("button", { type: "button", class: "text-link muted-t", "data-act": "typeEditClose" }, "취소") : ""));
   }
   // 프로그램 화면 디자인: 기본 디자인이 선택된 상태로 표시, 바꿀 때만 모달
+  // 한 줄 카드: 왼쪽 안내 · 오른쪽 글자 링크 (썸네일 없이)
+  const designRow = (text, ...acts) => h("div", { class: "picked big page none-ok main-hero content-hero one-row" },
+    h("div", {}, h("b", {}, text), h("span", { class: "picked-acts" }, ...acts)));
+  // 프로그램 화면 디자인: 기본은 디자이너가 알아서 고름, 원하면 직접 고르기
   function skinResult(mod, p, ro) {
-    const i = Math.max(0, mod.skins.findIndex((k) => k.dir === p.pskin)), k = mod.skins[i];
-    const zoom = k.thumb ? `cat:mod:${mod.dir}|${i}` : "";
-    return h("div", { class: "picked big page ps-skin" },
-      zoom ? h("span", { role: "button", tabindex: "0", class: "pk-thumb wide", "data-pv": zoom, "aria-label": "선택한 디자인 크게 보기" }, h("img", { src: modThumb(mod.dir, k.dir), alt: "" }), h("span", { class: "pk-zoom" }, icon("search")))
-        : h("span", { class: "pk-thumb wide empty" }, icon("file")),
-      h("div", {}, h("small", { class: "pk-label" }, p.pskin && i > 0 ? "선택한 디자인" : "기본 디자인"), h("b", {}, k.name || k.dir),
-        h("small", {}, `${mod.name} · 디자인 ${mod.skins.length}종`),
-        ro || mod.skins.length < 2 ? "" : h("button", { type: "button", class: "btn outline sm", "data-act": "skinPick" }, "디자인 변경")));
+    const k = mod.skins.find((x) => x.dir === p.pskin) || mod.skins[0];
+    if (p.pskinPicked) return designRow(`선택한 화면 디자인: ${k.name || k.dir}`, ro ? "" : h("button", { type: "button", class: "text-link", "data-act": "skinPick" }, "변경"),
+      ro ? "" : h("button", { type: "button", class: "text-link muted-t", "data-act": "pskinClear" }, "해제하고 디자이너에게 맡기기"));
+    return designRow("화면 디자인은 디자이너가 알아서 고릅니다",
+      ro || mod.skins.length < 2 ? "" : h("button", { type: "button", class: "text-link", "data-act": "skinPick" }, "디자인 직접 고르기"));
   }
   function skinModal(mod, p) {
     return h("div", { class: "modal sample-modal", "data-act": "sampleBackdrop", role: "region", "aria-label": "프로그램 화면 디자인 고르기" },
@@ -447,13 +446,11 @@ window.createStepUI = function (ctx) {
   function typeDetail(s, p, ro) {
     if (s.type === "board") {   // 프로그램과 같이: 기본 스킨이 선택된 상태로 표시, 바꿀 때만 모달
       const i = Math.max(0, CAT.board.findIndex((x) => x.dir === p.skin)), b = CAT.board[i], changed = !!p.skin && i > 0;
-      const card = h("div", { class: "prog-sel on board-sel" },
-        h("small", { class: "ps-label" }, icon("check-circle"), "게시판 디자인"),
-        h("div", { class: "picked big page ps-skin" },
-          h("span", { role: "button", tabindex: "0", class: "pk-thumb wide", "data-pv": `cat:board|${i}`, "aria-label": "선택한 게시판 디자인 크게 보기" }, h("img", { src: boardThumb(b.dir), alt: "" }), h("span", { class: "pk-zoom" }, icon("search"))),
-          h("div", {}, h("small", { class: "pk-label" }, changed ? "선택한 디자인" : "기본 디자인"), h("b", {}, b.name || b.dir),
-            h("small", {}, `게시판 · 디자인 ${CAT.board.length}종`),
-            ro ? "" : h("button", { type: "button", class: "btn outline sm", "data-act": "boardPick" }, "디자인 변경"))));
+      // 게시판 디자인도 기본은 디자이너가 알아서, 원하면 직접 고르기 (썸네일 없이 한 줄)
+      const card = p.skin
+        ? designRow(`선택한 게시판 디자인: ${b.name || b.dir}`, ro ? "" : h("button", { type: "button", class: "text-link", "data-act": "boardPick" }, "변경"),
+            ro ? "" : h("button", { type: "button", class: "text-link muted-t", "data-act": "skinClear" }, "해제하고 디자이너에게 맡기기"))
+        : designRow("게시판 디자인은 디자이너가 알아서 고릅니다", ro ? "" : h("button", { type: "button", class: "text-link", "data-act": "boardPick" }, "디자인 직접 고르기"));
       const modal = p.pickBoard && !ro ? h("div", { class: "modal sample-modal", "data-act": "sampleBackdrop", role: "region", "aria-label": "게시판 디자인 고르기" },
         h("div", { class: "modal-box sample-box open fit" },
           h("div", { class: "sb-head" }, h("div", {}, h("h3", {}, "게시판 디자인 고르기"), h("small", { class: "muted" }, s.name)),
@@ -479,10 +476,9 @@ window.createStepUI = function (ctx) {
             h("small", { class: "ps-label" }, icon("check-circle"), "선택한 프로그램"),
             h("div", { class: "ps-name" }, mod.name, mod.paid ? h("em", { class: "paid" }, "유료") : ""),
             mod.paid ? h("p", { class: "paid-note" }, "유료 서비스로 별도 비용이 발생합니다.") : "",
-            h("div", { class: "ps-sub" }, "화면 디자인"),
             mod.skins.length ? skinResult(mod, p, ro) : h("p", { class: "muted small" }, "이 프로그램은 화면 디자인을 따로 고르지 않습니다."))
         : h("div", { class: "prog-sel" }, icon("box"), h("b", {}, "프로그램을 골라 주세요"), h("small", {}, "이 페이지에 넣을 프로그램을 선택하세요."));
-      return [h("div", { class: "prog-row" }, pick, sel), mod && mod.skins.length && p.pickSkin && !ro ? skinModal(mod, p) : ""];
+      return [h("div", { class: "prog-row one-col" }, pick, sel), mod && mod.skins.length && p.pickSkin && !ro ? skinModal(mod, p) : ""];
     }
     if (s.type === "link") return [
       fld("링크 주소", h("input", { "data-f": "page.link", value: p.link, placeholder: "https://" })),
@@ -586,8 +582,10 @@ window.createStepUI = function (ctx) {
     samplePick: () => setPage(curPageId(), { pickSample: true }),
     sampleClear: () => setPage(curPageId(), { sample: "", pickSample: false }),
     skin: (v) => setPage(curPageId(), { skin: v }),   // 게시판 디자인은 항상 하나가 선택된 상태
-    program: (v) => { const m = findModule(v); setPage(curPageId(), { program: v, pskin: m && m.skins[0] ? m.skins[0].dir : "" }); },
-    pskin: (v) => setPage(curPageId(), { pskin: v }),   // 프로그램 디자인은 항상 하나가 선택된 상태
+    program: (v) => { const m = findModule(v); setPage(curPageId(), { program: v, pskin: m && m.skins[0] ? m.skins[0].dir : "", pskinPicked: false }); },
+    pskin: (v) => setPage(curPageId(), { pskin: v, pskinPicked: true }),
+    pskinClear: () => { const m = findModule(pageOf(curPageId()).program); setPage(curPageId(), { pskin: m && m.skins[0] ? m.skins[0].dir : "", pskinPicked: false }); },
+    skinClear: () => setPage(curPageId(), { skin: "" }),   // 프로그램 디자인은 항상 하나가 선택된 상태
     skinPick: () => setPage(curPageId(), { pickSkin: true }),
     boardPick: () => setPage(curPageId(), { pickBoard: true }),
     target: (v) => setPage(curPageId(), { target: v }),
