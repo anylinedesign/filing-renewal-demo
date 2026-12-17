@@ -45,8 +45,9 @@
   const fmtTime = (d) => `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 
   // ---------- 상태 ----------
-  // bulkStatus: draft → processing → aiDone → published  /  processing → stopped → (draft | manual → published)
-  const LOCKED = ["processing", "aiDone", "stopped", "manual"];
+  // bulkStatus: draft → processing(접수 · 직원 정리 대기) → aiDone(변환 결과 반영 · 직원 검증) → published(정리된 결과 공개)
+  //   직원: 기존 XML 다운로드로 고객 자료를 한 번에 받고 → LLM으로 변환 → 기존 XML 업로드로 반영 (AI 자동 정리 없음)
+  const LOCKED = ["processing", "aiDone"];
   // 필수정보 — 기존 essential.html · essential_2026.inc.html 의 항목·입력칸과 동일 (교회 고객 기준)
   //   k: 저장 키(기존 컬럼명), t: text|password|tel|email|file|pick:보기1|보기2, show: 보일 조건, opt: 선택 입력
   const has = (v) => v.domainHas !== "대행";
@@ -143,8 +144,12 @@
     if (requested === "review") return homeScreen();
     const s = state.bulkStatus;
     if (state.role === "customer" && LOCKED.includes(s)) return "wait";
-    if (state.role === "staff" && (s === "processing" || s === "stopped")) return "wait";
-    if (state.role === "staff" && (s === "aiDone" || s === "manual")) return requested === "step" ? "step" : "wait";
+    if (state.role === "staff" && s === "processing") return "wait";
+    if (state.role === "staff" && s === "aiDone") return requested === "step" ? "step" : "wait";
+    // 한 번에 보내기 ↔ 단계별 왔다갔다 금지: 방식을 고른 뒤엔 진행 방식 화면·다른 방식 화면으로 가지 않음
+    if (state.mode && requested === "choose") return homeScreen();
+    if (state.mode === "step" && requested === "bulk") return homeScreen();
+    if (state.mode === "bulk" && s === "draft" && requested === "step") return homeScreen();   // 한 번에 보내기는 정리된 결과로만 단계 화면에 들어감
     if (requested === "wait" && !LOCKED.includes(s)) return homeScreen();
     if (s === "published" && (requested === "choose" || requested === "bulk")) return "step"; // 공개 이후 재접수 화면 차단
     if (requested === "done") return homeScreen();
@@ -195,8 +200,7 @@
       return (state.mode === "bulk" ? "한 번에 보내기 · " : "단계별 · ") + (state.review === "reviewing" ? "검수 중" : "완료");
     if (state.mode === "step") return "단계별 · " + ({ reviewing: "검수 중", completed: "완료" }[state.review] || "작성 중");
     if (state.mode !== "bulk") return "선택 전";
-    return "한 번에 보내기 · " + { draft: "작성 중", processing: "정리 중", aiDone: "검증 중",
-      stopped: "확인 중", manual: "담당자 정리 중", published: "정리 완료" }[state.bulkStatus];
+    return "한 번에 보내기 · " + { draft: "작성 중", processing: "담당자 정리 중", aiDone: "검증 중", published: "정리 완료" }[state.bulkStatus];
   }
 
   // 파일 형식 → [타일 글자, 색 클래스, 미리보기 종류]
@@ -276,16 +280,12 @@
 
   const WAIT_TEXT = {
     customer: {
-      processing: ["보내주신 자료를 정리하고 있습니다", "정리가 끝나고 담당자 확인을 거치면 이 화면에서 바로 확인하실 수 있습니다."],
-      aiDone: ["담당자가 정리 내용을 확인하고 있습니다", "확인이 끝나는 대로 공개됩니다."],
-      stopped: ["담당자가 확인할 사항이 있어 잠시 멈췄습니다", "곧 담당자가 연락드리겠습니다."],
-      manual: ["담당자가 자료를 직접 정리하고 있습니다", "정리가 끝나면 이 화면에서 확인하실 수 있습니다."],
+      processing: ["담당자가 보내주신 자료를 정리하고 있습니다", "정리가 끝나고 담당자 확인을 거치면 정리된 결과 화면이 열립니다."],
+      aiDone: ["담당자가 정리 결과를 확인하고 있습니다", "확인이 끝나는 대로 정리된 결과 화면이 열립니다."],
     },
     staff: {
-      processing: ["자료를 정리하고 있습니다", ""],
-      aiDone: ["정리가 완료되었습니다", ""],
-      stopped: ["중단된 작업입니다", ""],
-      manual: ["직원 직접 정리 중", ""],
+      processing: ["고객 자료가 접수되었습니다", "자료를 한 번에 내려받아 변환한 뒤, 변환 결과를 올려 주세요."],
+      aiDone: ["변환 결과가 반영되었습니다", "결과를 확인하고 검증을 마치면 고객에게 공개됩니다."],
     },
   };
   const TRACK_ORDER = ["submitted", "processing", "aiDone", "published"];
@@ -297,14 +297,14 @@
     $("#waitTitle").textContent = title;
     $("#waitDesc").textContent = desc;
     $("#waitDesc").classList.toggle("hide", !desc);
-    const waitIcon = s === "stopped" ? "pause" : s === "aiDone" && state.role === "staff" ? "check" : "clock";
+    const waitIcon = s === "aiDone" && state.role === "staff" ? "check" : "clock";
     $$("#waitIcon svg").forEach((sv) => sv.classList.toggle("hide", sv.dataset.i !== waitIcon));
 
-    $("#trackProc").textContent = s === "manual" ? "담당자 정리" : "자료 정리";
+    $("#trackProc").textContent = "담당자 정리";
     const curIdx = s === "aiDone" ? 2 : 1;
     $$("#track li").forEach((li) => {
       const i = TRACK_ORDER.indexOf(li.dataset.k);
-      li.className = s === "stopped" && i === 1 ? "stop" : i < curIdx ? "done" : i === curIdx ? "cur" : "";
+      li.className = i < curIdx ? "done" : i === curIdx ? "cur" : "";
       $(".ts", li).textContent = { stop: "멈춤", done: "완료", cur: "진행 중", "": "대기" }[li.className];
     });
 
@@ -323,9 +323,6 @@
     $("#staffPanel").classList.toggle("hide", !staff);
     $("#spProcessing").classList.toggle("hide", s !== "processing");
     $("#spAiDone").classList.toggle("hide", s !== "aiDone");
-    $("#spStopped").classList.toggle("hide", s !== "stopped");
-    $("#spManual").classList.toggle("hide", s !== "manual");
-    $("#stopReasonView").textContent = state.stopReason ? `· ${state.stopReason}` : "";
     $("#log").replaceChildren(...state.log.map((l) => h("li", {}, l)));
   }
 
@@ -372,7 +369,6 @@
     $("#checkLeft").textContent = checkLeft
       ? `확인할 곳이 ${checkLeft}개 남았습니다. 위 단계를 눌러 내용을 확인하고 필요한 부분을 수정해 주세요.`
       : "모두 확인했습니다. 아래 [자료 등록 마치기]를 눌러 주세요.";
-    $("#toBulk").classList.toggle("hide", !(customer && state.mode === "step" && state.bulkStatus === "draft" && state.reviewRound === 0)); // 한 번 제출한 뒤엔 방식 전환 불가
     $("#finishRow").classList.toggle("hide", !(customer && editing));
     $("#reopenNote").classList.toggle("hide", !(customer && editing && state.reviewComment));
     $("#reopenText").textContent = state.reviewComment;
@@ -404,17 +400,17 @@
       sub: "왼쪽에서 페이지를 고르고 자료를 입력해 주세요. 준비된 페이지부터 입력해도 됩니다." }[state.step] : "";
     $("#stepHint").textContent = hint; $("#stepHint").classList.toggle("hide", !hint);
     const finalReview = state.role === "staff" && state.review === "reviewing";
-    const reviewing = finalReview || (state.role === "staff" && (state.bulkStatus === "aiDone" || state.bulkStatus === "manual"));
+    const reviewing = finalReview || (state.role === "staff" && state.bulkStatus === "aiDone");
     const staffPublished = state.role === "staff" && state.bulkStatus === "published";
     const essLeft = ESSENTIAL.length - state.done.length;
     $("#reviewingNote").classList.toggle("hide", !reviewing && !staffPublished);
     // 검증(공개 전)일 때만 상단 상자에 [검증 완료 · 고객 공개] — 결과를 본 뒤에 공개
-    $("#btnPublish").classList.toggle("hide", !(state.role === "staff" && (state.bulkStatus === "aiDone" || state.bulkStatus === "manual") && state.review === "editing"));
+    $("#btnPublish").classList.toggle("hide", !(state.role === "staff" && state.bulkStatus === "aiDone" && state.review === "editing"));
     $("#reviewingText").textContent = finalReview ? `최종 검수 중 (${state.reviewRound}회차)`
       : state.review === "completed" ? "검수 완료 · 전체 완료"
       : staffPublished
       ? `공개 완료 · 고객 최종 제출 대기 · 필수정보 ${essLeft ? `${essLeft}개 미완료` : "완료"}`
-      : "직원 검증 중 · 고객 미공개";
+      : "변환 결과 반영 · 직원 검증 중 · 고객 미공개";
     $("#publishedNote").classList.toggle("hide", !(needCheck));
     if (state.review === "completed") $("#reviewingNote").classList.remove("hide");
     $("#stepBack").classList.toggle("hide", !reviewing);
@@ -515,7 +511,8 @@
     if (goBtn) { const g = goBtn.dataset.go;
       if (g === "essential") setState({ drawer: true, essFocus: goBtn.dataset.essOpen || null }); else go(g === "home" ? homeScreen() : g); return; }
     const modeBtn = t.closest("[data-mode]");
-    if (modeBtn) { state = { ...state, mode: modeBtn.dataset.mode }; go(modeBtn.dataset.mode); return; }
+    if (modeBtn) { if (state.mode) return;   // 방식은 한 번만 고름 (왔다갔다 금지)
+      state = { ...state, mode: modeBtn.dataset.mode, log: addLog(modeBtn.dataset.mode === "bulk" ? "진행 방식: 한 번에 보내기" : "진행 방식: 단계별") }; go(modeBtn.dataset.mode); return; }
     const del = t.closest("[data-del]");
     if (del) { const { key, i } = parseRef(del.dataset.del), list = getList(key);
       if (list[i] && list[i].url) URL.revokeObjectURL(list[i].url);
@@ -599,22 +596,22 @@
   });
 
   // ---------- 이벤트: 직원 ----------
-  $("#btnStop").addEventListener("click", () => modal("#stopModal", true));   // 중단 사유 입력 없이 확인만
-  $("#stopCancel").addEventListener("click", () => modal("#stopModal", false));
-  $("#stopOk").addEventListener("click", () => {
-    modal("#stopModal", false);
-    setState({ bulkStatus: "stopped", stopReason: fmtTime(new Date()), log: addLog("강제 중단") });
-  });
-  // 중단 후: 고객 접수화면 다시 열기(올린 자료·설명·메인 디자인은 그대로) / 같은 자료로 AI 분석 다시 시작 / (부수) 직원 직접 정리
+  // 기존 XML 다운로드: 고객 자료(data.xml + 첨부)를 {업체명}.zip 으로 한 번에 — 실서버는 xmlDownload.php
+  $("#btnXmlDown").addEventListener("click", () => { state = { ...state, log: addLog("자료 한 번에 내려받기 (XML·zip)") }; render();
+    toast(`${($(".sb-brand b") || {}).textContent || "고객"}.zip 을 내려받았습니다.`); });
+  // 기존 XML 업로드: 직원이 LLM으로 변환한 zip 을 올리면 메뉴·페이지에 반영 — 실서버는 xmlUpload.php (작업 아이디 확인 후 반영)
+  const xmlUpload = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+    if (!/\.(zip|xml)$/i.test(f.name)) { toast("zip 또는 xml 파일을 올려 주세요."); return; }
+    setState({ bulkStatus: "aiDone", pages: stepUI.aiPages(), log: addLog(`변환 결과 올림 (${f.name}) · 결과 반영`) });
+    toast("변환 결과를 반영했습니다. 결과를 확인하고 검증해 주세요."); };
+  $("#xmlUpFile").addEventListener("change", xmlUpload);
+  $("#xmlUpFile2").addEventListener("change", xmlUpload);
+  // 자료 보완이 필요할 때: 고객 접수화면 다시 열기(올린 자료·설명·메인 디자인은 그대로)
   $("#btnReturn").addEventListener("click", () => setState({ bulkStatus: "draft", returnedReason: "reopened", log: addLog("고객 접수화면 다시 열어줌") }));
-  $("#btnRestart").addEventListener("click", () => { const now = new Date();
-    setState({ bulkStatus: "processing", submitAt: now, dueAt: dueDate(now), overdue: false, stopReason: "", log: addLog("AI 자료 분석 다시 시작") }); toast("AI 자료 분석을 다시 시작했습니다."); });
-  $("#btnManual").addEventListener("click", () => setState({ bulkStatus: "manual", log: addLog("직원 직접 정리로 전환") }));
   // 공개 = 정리 결과를 고객에게 보여줌. 자료 완료 쪽지는 고객의 [자료 등록 마치기] 제출 시점에 발송(두 방식 공통)
   const publish = () => { state = { ...state, bulkStatus: "published", log: addLog("검증 완료 · 고객 공개") }; go("step"); toast("고객에게 공개했습니다."); };
   $("#btnPublish").addEventListener("click", publish);
   $("#btnReview").addEventListener("click", () => go("step"));
-  $("#btnReview2").addEventListener("click", () => go("step"));
 
   // ---------- 완료 ----------
   function renderDone() {
@@ -760,9 +757,6 @@
   });
 
   // ---------- 시뮬레이션 ----------
-  $("#simAiDone").addEventListener("click", () => {
-    if (state.bulkStatus === "processing") setState({ bulkStatus: "aiDone", pages: stepUI.aiPages(), log: [...state.log, `${fmtTime(new Date())} [시스템] 자료 정리 완료`] });
-  });
   $("#simOverdue").addEventListener("click", () => setState({ overdue: !state.overdue }));
   $("#resetDemo").addEventListener("click", () => { state = initial(); $("#svcPick").value = state.svc;
     clearTimeout(saveTimer); $("#saveText").textContent = "입력한 내용은 자동 저장됩니다"; $("#toast").classList.add("hide"); render(); });

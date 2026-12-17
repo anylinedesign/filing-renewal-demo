@@ -348,7 +348,7 @@ window.createStepUI = function (ctx) {
   // 단위별 처리 상태 (기존 사이트의 검수AI·검수중·보완요청·검수완료 표시와 같은 뜻)
   // 정리 주체(AI정리·직원정리)는 검수 뒤에도 남기고, 검수 상태는 따로 표시
   const originOf = () => { const st = S();
-    return st.mode === "bulk" && ["aiDone", "manual", "published"].includes(st.bulkStatus) ? ["ai", st.bulkStatus === "manual" ? "직원정리" : "AI정리"] : null; };
+    return st.mode === "bulk" && ["aiDone", "published"].includes(st.bulkStatus) ? ["ai", "직원정리"] : null; };   // 한 번에 보내기 = 직원이 변환해 올린 결과
   function reviewOf(key) {
     const st = S(), m = st.marks[key];
     if (m && m.st === "fix") return ["fix", "보완요청"];

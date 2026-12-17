@@ -1156,3 +1156,12 @@ span.pk-thumb{display:block;position:relative}
 
 /* ===== v0.3 rev.8 — 프로그램·게시판 카드 부연 설명 제거 (이름만) ===== */
 .pick-card{align-items:center}
+
+/* ===== v0.3 rev.13 — 한 번에 보내기: 직원이 내려받기 → LLM 변환 → 올리기 ===== */
+.sp-steps{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.sp-steps li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;row-gap:2px;align-items:center;padding:12px 14px;border:1px solid #44403c;border-radius:var(--r-md);background:#292524}
+.sp-steps li b{grid-column:1;color:#fafaf9;font-size:15px}
+.sp-steps li span{grid-column:1;font-size:13px;color:#a8a29e}
+.sp-steps li .btn{grid-column:2;grid-row:1 / span 2;margin:0;white-space:nowrap}
+.staff-panel label.btn{cursor:pointer}
+label.sp-sub-link{display:block}

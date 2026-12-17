@@ -11,6 +11,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></symbol>
   <symbol id="i-steps" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l2 2 4-4"/><path d="M3 16l2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="M8 17l4-4 4 4"/><path d="M20 16.6A5 5 0 0 0 18 7h-1.3A8 8 0 1 0 4 15.3"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M10 9v6M14 9v6"/></symbol>
@@ -41,7 +42,6 @@
   <button data-role="customer" class="on">고객</button>
   <button data-role="staff">직원</button>
   <span class="proto-sep"></span>
-  <button id="simAiDone">AI 정리 완료</button>
   <button id="simOverdue">예정시간 경과</button>
   <select id="svcPick" aria-label="상품 유형"><option value="select">선택형</option><option value="custom">주문제작형</option></select>
   <button id="resetDemo" class="ghost">초기화</button>
@@ -112,7 +112,7 @@
 <section class="screen" id="choose">
   <div class="wrap narrow center">
     <h1 class="page-title">어떻게 진행하시겠어요?</h1>
-    <p class="lead">편한 방법을 골라 주세요. 진행 중에도 바꿀 수 있습니다.</p>
+    <p class="lead">편한 방법을 골라 주세요. 한 번 고른 방식은 바꿀 수 없습니다.</p>
     <div class="choices">
       <div class="choice rec" data-mode="bulk" role="button" tabindex="0">
         <span class="rec-badge">추천 · 가장 간편</span>
@@ -137,7 +137,6 @@
     <div class="returned hide" id="returnedNote"></div>
     <div class="title-row">
       <h1 class="page-title">자료 한 번에 보내기</h1>
-      <button class="link" data-mode="step">직접 정리할게요 → 단계별 진행</button>
     </div>
     <!-- 단계별 ① 메인과 같은 한 줄 흐름: 메인 디자인 → 첨부 파일 → 설명, 하단 줄에 [자료 보내기] -->
     <div class="bulk-panel panel">
@@ -170,24 +169,20 @@
     <!-- 직원 전용 관리 패널 -->
     <div class="staff-panel hide" id="staffPanel">
       <div class="sp-head"><b>직원 관리</b></div>
+      <!-- 접수 후: 기존 XML 다운로드 → (직원이 LLM으로 변환) → XML 업로드 → 결과 화면에 반영 -->
       <div id="spProcessing">
-        <button class="btn danger" id="btnStop">강제 중단</button>
+        <ol class="sp-steps">
+          <li><b>① 고객 자료 한 번에 내려받기</b><span>보내신 파일·설명·메인 디자인을 data.xml과 첨부 zip으로 (기존 XML 다운로드)</span>
+            <button class="btn" id="btnXmlDown"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>자료 한 번에 내려받기</button></li>
+          <li><b>② 변환 결과 올리기</b><span>LLM으로 정리한 zip을 올리면 메뉴·페이지에 반영됩니다 (기존 XML 업로드)</span>
+            <label class="btn primary" id="btnXmlUp"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>변환 결과 올리기<input type="file" accept=".zip,.xml" hidden id="xmlUpFile"></label></li>
+        </ol>
+        <button class="sp-sub-link" id="btnReturn">자료 보완이 필요하면 · 고객 접수화면 다시 열어주기 →</button>
       </div>
       <div id="spAiDone" class="hide">
-        <p><b>정리 완료</b></p>
+        <p><b>변환 결과 반영됨</b></p>
         <button class="btn primary" id="btnReview">결과 확인하고 검증하기</button>
-      </div>
-      <div id="spStopped" class="hide">
-        <p><b>중단됨</b> <span id="stopReasonView"></span></p>
-        <div class="sp-acts">
-          <button class="btn primary" id="btnReturn">고객 접수화면 열어주기</button>
-          <button class="btn" id="btnRestart">AI 자료 분석 다시 시작</button>
-        </div>
-        <button class="sp-sub-link" id="btnManual">직원이 직접 정리하기 (단계별 진행) →</button>
-      </div>
-      <div id="spManual" class="hide">
-        <p><b>직원 직접 정리 중</b></p>
-        <button class="btn primary" id="btnReview2">정리하고 검증하기</button>
+        <label class="sp-sub-link" id="btnXmlUp2">다른 결과 파일로 다시 올리기 →<input type="file" accept=".zip,.xml" hidden id="xmlUpFile2"></label>
       </div>
       <ul class="log" id="log"></ul>
     </div>
@@ -240,7 +235,6 @@
     <!-- 맨 윗줄: 필수정보 알림(왼쪽) · 방식 전환 버튼(오른쪽) -->
     <div class="step-top">
       <div class="ess-tip" id="essTip"><span><b id="essTipCount">필수정보 4개가 남아 있습니다.</b> 홈페이지 자료와 별개로 편하실 때 입력하세요. 제작 일정은 필수정보까지 모두 입력하시면 배정됩니다.</span> <button class="tip-link" data-go="essential">남은 필수정보 입력하기</button></div>
-      <button class="btn outline sm" id="toBulk" data-mode="bulk"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg>자료 한 번에 보내기</button>
     </div>
     <div class="title-row">
       <!-- 단계 진행 표시: 1 메인 → 2 메뉴 구성 → 3 페이지별 자료, 단계마다 완료/미완료와 남은 일 -->
@@ -365,14 +359,6 @@
   </div>
 </div>
 
-<!-- 강제 중단 모달 (직원) -->
-<div class="modal hide" id="stopModal">
-  <div class="modal-box">
-    <h3>AI 정리를 강제 중단합니다</h3>
-    <p class="muted small">중단한 뒤 고객 접수화면을 다시 열어 주거나, AI 자료 분석을 다시 시작할 수 있습니다.</p>
-    <div class="modal-act"><button class="btn" id="stopCancel">취소</button><button class="btn danger" id="stopOk">중단</button></div>
-  </div>
-</div>
 
 <!-- 파일 미리보기 -->
 <div class="lightbox hide" id="lightbox" role="dialog" aria-modal="true" aria-label="파일 미리보기">
