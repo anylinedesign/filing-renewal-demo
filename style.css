@@ -1288,3 +1288,28 @@ body:has(#onboard:not(.hide)) .toast{top:16px;bottom:auto;left:50%;right:auto;tr
 .ob-box:has(#obEss:not(.hide)){height:auto}   /* 한 화면씩: 내용만큼만 (빈 공간 없이) */
 .ob-box .ob-panel{flex:0 1 auto}
 .ob-box{grid-template-rows:auto auto auto auto}
+
+/* ===== v0.3 rev.10 — 안내 모달 너비 절반 (760 → 400px), 좁은 폭에 맞춘 배치 ===== */
+.ob-box{width:min(400px,100%);max-height:calc(100vh - 32px)}
+.ob-box .ob-hello{margin:20px 18px 0;padding:10px 12px}
+.ob-box .ob-hello b{font-size:16px}
+.ob-box .ob-hello span{font-size:12.5px;line-height:1.5}
+.ob-box .ob-head{margin:18px 18px 0}
+.ob-box .ob-hello.hide + .ob-steps + .ob-head{margin-top:20px}
+.ob-box .ob-head .page-title{font-size:17px;padding-right:24px}
+.ob-box .ob-panel{margin:12px 18px 0;padding:14px 12px;overflow:auto}
+.ob-box .ob-foot{margin:12px 18px 16px}
+.ob-box .ob-foot .btn{flex:1}
+.ob-box .ob-foot .ob-gap{display:none}
+/* 필수정보: 2열 (넓은 칸은 한 줄 전체), 고르는 항목은 이름 위 · 보기 아래 */
+.ob-box .ob-ess .ess-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px}
+.ob-box .ob-ess .ess-fld.wide:not(:has(.ess-pick)):not(:has(.cms-box)){grid-column:1 / -1}
+.ob-box .ob-ess .ess-fld.wide:has(.ess-pick){display:flex;flex-direction:column;align-items:stretch;gap:5px}
+.ob-box .ob-ess .ess-pick{flex-wrap:wrap}
+.ob-box .ob-ess .ep-opt{height:auto;min-height:30px;padding:5px 10px;line-height:1.3}
+.ob-box .ob-ess .cms-row{flex-wrap:wrap;gap:8px}
+/* 프로그램 · 게시판: 2열 */
+.ob-box .pick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ob-box .pick-card{padding:8px 10px}
+.ob-box .board-add{max-width:none}
+.ob-box .ob-ess .ep-opt input[type=radio]{height:14px;min-height:0;width:14px;flex:none}
