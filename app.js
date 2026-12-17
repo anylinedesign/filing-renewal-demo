@@ -110,7 +110,7 @@
     selPatch: (kind, v, on) => stepUI.selectionPatch(kind, v, on),
     rebuild: () => (stepUI.menusEdited() ? {} : stepUI.menusPatch()) });   // 메뉴를 손대지 않았으면 고른 대로 다시 정렬
   const initial = () => { const ob = onboard.initialState(); return { ...stepUI.initialState(ob.programs, ob.boards), ...ob,
-    role: "customer", screen: "onboard", prev: "onboard", mode: "", bulkStatus: "draft",
+    role: "customer", screen: "choose", prev: "choose", mode: "", bulkStatus: "draft",
     contact: { name: "김교회", phone: "010-0000-0000", email: "office@example.org" },   // 교회 측 담당자 (예시 값)
     staffInCharge: { name: "홍길동 과장", ext: "000" },                                  // 우리 자료수집 담당자 (예시 값)
     files: [], memo: "", preview: null, submitAt: null, dueAt: null, overdue: false,
@@ -133,9 +133,7 @@
   function resolve(requested) {
     if (requested === "essential") return "essential";        // 필수정보는 언제나 허용
     if (requested === "programs" || requested === "boards") return requested;   // 프로그램·게시판 선택은 언제나 열람 (잠긴 상태엔 읽기 전용)
-    // 처음 진입: 고객이 시작 준비를 마치기 전에는 안내 단계부터 (직원은 건너뜀)
-    if (state.role === "customer" && !state.onboarded && !state.mode) return "onboard";
-    if (requested === "onboard") return state.role === "customer" && !state.onboarded ? "onboard" : homeScreen();
+    if (requested === "onboard") return homeScreen();   // 처음 안내는 화면이 아니라 진행 방식 화면 위 모달 (onboard.js)
     // 최종 검수 중: 고객은 검수 대기 화면만, 직원은 검수 화면 + 기존 화면 열람
     if (state.review === "reviewing") return state.role === "staff" && requested === "step" ? "step" : "review";
     if (state.review === "completed") return requested === "step" ? "step" : "done"; // 완료 후엔 읽기 전용 열람만
@@ -481,7 +479,7 @@
     if (state.essFocus) state = { ...state, essTab: state.essFocus, essFocus: null };   // 왼쪽 패널에서 누른 항목
     const first = ESSENTIAL.find((it) => !state.done.includes(it.key)) || ESSENTIAL[0];
     const it = ESSENTIAL.find((x) => x.key === state.essTab) || first, v = essVals(it.key), ok = state.done.includes(it.key);
-    const essTarget = state.screen === "onboard" && state.obStep === 0 ? $("#obEss") : $("#essList");   // 처음 안내 1단계에서는 그 화면 안에 표시
+    const essTarget = state.role === "customer" && !state.onboarded && !state.mode && state.obStep === 0 ? $("#obEss") : $("#essList");   // 처음 안내 1단계에서는 그 화면 안에 표시
     ($("#obEss") === essTarget ? $("#essList") : $("#obEss")).replaceChildren();
     essTarget.replaceChildren(
       h("div", { class: "ess-tabs", role: "tablist" }, ESSENTIAL.map((x, i) => { const d = state.done.includes(x.key);
