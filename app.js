@@ -470,7 +470,7 @@
       ctl = h("span", { class: "ess-file" }, h("input", { type: "file", "data-ess": ref }), v[f.k] ? h("small", {}, "첨부됨: " + v[f.k]) : "");
     } else ctl = h("input", { type: f.t, "data-ess": ref, value: v[f.k] || "", placeholder: f.ph || "", autocomplete: f.t === "password" ? "new-password" : "off" });
     return h("div", { class: "ess-fld" + (f.wide ? " wide" : "") }, h("label", {}, fieldLabel(f, v), f.opt && !f.noOptMark ? h("small", {}, " 선택") : ""), ctl,
-      help ? [].concat(help).map((t) => h("p", { class: "ess-help" }, t)) : "");
+      help ? [].concat(help).map((t) => h("p", { class: "ess-help", title: t }, t)) : "");   // title: 좁은 칸(안내 모달)에서 한 줄로 줄였을 때 전체 문구
   }
   function renderEssential() {
     const doneN = state.done.length;

@@ -77,7 +77,8 @@ window.createOnboard = function (ctx) {
     hello.classList.toggle("hide", i !== 0);
     if (i === 0) hello.replaceChildren(
       h("b", {}, `안녕하세요, ${(st.contact && st.contact.name) || "담당자"} 님! 반갑습니다.`),
-      h("span", {}, `${church} 홈페이지를 저희 애니라인이 정성껏 만들어 드리겠습니다. 시작하기 전에 아래 세 가지만 함께 준비해 주세요.`));
+      h("span", {}, `${church} 홈페이지를 애니라인이 정성껏 만들어 드리겠습니다. 시작 전에 아래 세 가지만 준비해 주세요.`));
+    document.querySelector(".ob-box .ob-head").classList.toggle("hide", i === 0);   // 첫 페이지는 인사 + 단계 표시로 충분 (모달 공간 확보)
     document.getElementById("obSteps").replaceChildren(...stepItems(i));
     document.getElementById("obTitle").textContent = ["필수정보를 입력해 주세요", "교회에서 쓰실 프로그램을 골라 주세요", "교회에서 쓰실 게시판을 골라 주세요"][i];
     document.getElementById("obLead").textContent = [
