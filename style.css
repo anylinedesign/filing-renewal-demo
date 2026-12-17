@@ -1271,3 +1271,6 @@ body:has(#onboard:not(.hide)) .toast{top:16px;bottom:auto;left:50%;right:auto;tr
 .ob-box .ob-steps small{white-space:nowrap}
 .ob-box .ob-hello{grid-row:1} .ob-box .ob-head{grid-row:2} .ob-box .ob-panel{grid-row:3} .ob-box .ob-foot{grid-row:4}
 .ob-box .ob-hello.hide + .ob-steps + .ob-head{margin-top:22px}
+
+/* ===== v0.3 rev.7 — 처리 알림(토스트)은 항상 왼쪽 아래 (데모 표시 위) ===== */
+.toast,body:has(#onboard:not(.hide)) .toast{left:16px;right:auto;top:auto;bottom:60px;transform:none;max-width:min(420px,calc(100vw - 32px))}
