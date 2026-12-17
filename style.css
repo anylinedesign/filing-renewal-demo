@@ -1243,3 +1243,10 @@ label.sp-sub-link{display:block}
 /* ===== v0.3 rev.19 — 시작 메뉴는 진입 때 정해짐 (신규=고른 항목 / 리뉴얼=기존 홈페이지 메뉴) ===== */
 .map-origin{display:flex;align-items:center;gap:6px;margin:10px 0 0;font-size:13px;color:var(--brand-700);font-weight:600}
 .map-origin .ic{width:15px;height:15px}
+
+/* ===== v0.3 rev.21 — 메뉴 구성: 시작 메뉴 출처 표시 + 직원 다시 불러오기 ===== */
+.map-origin{display:flex;align-items:flex-start;gap:8px;margin:0 0 12px;padding:10px 12px;border-radius:var(--r-md);background:var(--brand-50);border:1px solid var(--brand-100,#c6ead8);font-size:13px;line-height:1.45;color:var(--text-2);font-weight:500}
+.map-origin .ic{width:16px;height:16px;color:var(--brand-700);flex:none;margin-top:1px}
+.map-origin b{color:var(--brand-700)}
+.map-tools{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.map-tools .link{text-align:left}

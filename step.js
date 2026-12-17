@@ -334,13 +334,19 @@ window.createStepUI = function (ctx) {
     const staff = st.role === "staff";
     const left = panel("",
       head("대메뉴", `${menus.length} / ${MAX_MENU}`),
+      // 시작 메뉴가 어디서 왔는지 (구축유형으로 진입 때 정해짐 — 기존: 리뉴얼은 직원이 고객 입력 전에 사이트맵 세팅)
+      h("div", { class: "map-origin" + (st.build === "renewal" ? " renewal" : "") }, icon("check-circle"),
+        h("span", {}, h("b", {}, st.build === "renewal" ? "리뉴얼" : "신규 제작"), " · ",
+          st.build === "renewal" ? "기존 홈페이지 메뉴를 가져와 시작했습니다" : "고르신 프로그램·게시판으로 만든 기본 메뉴입니다")),
       h("ul", { class: "menu-list" }, menus.map((m, i) => menuItem(m, i, menus.length, cur && cur.id, ro))),
       ro ? "" : h("div", { class: "add-row" },
         h("input", { id: "newMenu", placeholder: menus.length >= MAX_MENU ? "대메뉴는 최대 9개입니다" : "새 대메뉴 이름", disabled: menus.length >= MAX_MENU }),
         h("button", { type: "button", class: "btn sm", "data-act": "addMenu", disabled: menus.length >= MAX_MENU }, icon("plus"), "추가")),
-      st.build === "renewal" ? h("p", { class: "map-origin" }, icon("check-circle"), "기존 홈페이지 메뉴에서 시작했습니다") : "",
       ro || !staff ? "" : h("div", { class: "map-tools" },
-        // 시작 메뉴는 진입 때 이미 정해짐(신규=고른 항목, 리뉴얼=기존 홈페이지 메뉴). 여기선 직원 초기화만 (기존 sitemapReset.php)
+        // 직원 도구: 시작 메뉴 다시 불러오기(리뉴얼=기존 sitemapSet.php 리뉴얼 사이트맵 세팅) · 메뉴 초기화(sitemapReset.php) — 둘 다 두 번 눌러 확인
+        st.ui.pendingReload
+          ? h("button", { type: "button", class: "chip danger", "data-act": "menuReload" }, "지금 메뉴·페이지 자료를 지우고 다시 불러오기")
+          : h("button", { type: "button", class: "link sm", "data-act": "menuReload" }, st.build === "renewal" ? "리뉴얼 사이트맵 세팅" : "기본 메뉴 다시 만들기"),
         staff ? (st.ui.pendingReset
           ? h("button", { type: "button", class: "chip danger", "data-act": "menuReset" }, "메뉴·페이지 자료 모두 삭제")
           : h("button", { type: "button", class: "link sm danger-t", "data-act": "menuReset" }, "메뉴 초기화")) : ""));
@@ -583,7 +589,10 @@ window.createStepUI = function (ctx) {
     subDepth: (v, d) => mapSubs(Number(d.menu), (subs) => subs.map((s) => (s.id === Number(d.id) ? { ...s, depth: s.depth ? 0 : 1 } : s))),
     menuSelf: () => { const el = document.getElementById("newMenu"); if (el) el.focus(); },
     menuDefault: () => { ctx.set(menusPatch()); ctx.toast(S().build === "renewal" ? "기존 홈페이지 메뉴를 불러왔습니다." : "기본 메뉴를 불러왔습니다."); },
-    menuReset: () => { if (!S().ui.pendingReset) return setUi({ pendingReset: true });
+    menuReload: () => { if (!S().ui.pendingReload) return setUi({ pendingReload: true, pendingReset: false });
+      const pt = menusPatch(); ctx.set({ ...pt, ui: { ...pt.ui, pendingReload: false } });
+      ctx.toast(S().build === "renewal" ? "기존 홈페이지 메뉴를 다시 가져왔습니다." : "기본 메뉴를 다시 만들었습니다."); },
+    menuReset: () => { if (!S().ui.pendingReset) return setUi({ pendingReset: true, pendingReload: false });
       ctx.set({ menus: [], pages: {}, ui: { ...S().ui, pendingReset: false, menu: null, page: null } }); ctx.toast("메뉴를 초기화했습니다."); },
     page: (v, d) => setUi({ page: Number(d.id) }),
     ptype: (v) => { const s = findSub(curPageId()); if (!s) return;
