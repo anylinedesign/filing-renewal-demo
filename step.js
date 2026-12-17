@@ -493,7 +493,11 @@ window.createStepUI = function (ctx) {
       const mine = CAT.modules.filter((m) => chosen.includes(m.dir)), rest = CAT.modules.filter((m) => !chosen.includes(m.dir));
       const pick = fld("프로그램", h("div", { class: "prog-groups" },
         h("small", { class: "pg-label" }, "교회에서 선택한 프로그램"), h("div", { class: "chips" }, mine.map(chip)),
-        rest.length ? h("small", { class: "pg-label" }, "다른 프로그램") : "", rest.length ? h("div", { class: "chips muted-chips" }, rest.map(chip)) : ""));
+        // 다른 프로그램은 접어 두고 [보기]를 눌렀을 때만 (지금 고른 게 다른 프로그램이면 펼친 채로)
+        !rest.length ? "" : S().ui.moreProg || rest.some((m) => m.dir === p.program)
+          ? [h("button", { type: "button", class: "pg-toggle", "data-act": "moreProg", "aria-expanded": "true" }, "다른 프로그램 접기", icon("chev-u")),
+             h("div", { class: "chips muted-chips" }, rest.map(chip))]
+          : h("button", { type: "button", class: "pg-toggle", "data-act": "moreProg", "aria-expanded": "false" }, `다른 프로그램 보기 (${rest.length})`, icon("chev-d"))));
       // 선택한 프로그램: 맨 위 한 줄 — 왼쪽 "✓ 연혁 · 화면 디자인 안내", 오른쪽 글자 링크
       const skinTxt = !mod ? "" : !mod.skins.length ? "화면 디자인을 따로 고르지 않습니다"
         : p.pskinPicked ? `선택한 화면 디자인: ${((k) => k.name || k.dir)(mod.skins.find((k) => k.dir === p.pskin) || mod.skins[0])}` : "화면 디자인은 디자이너가 알아서 고릅니다";
@@ -614,6 +618,7 @@ window.createStepUI = function (ctx) {
     skin: (v) => setPage(curPageId(), { skin: v }),   // 게시판 디자인은 항상 하나가 선택된 상태
     program: (v) => { const m = findModule(v); setPage(curPageId(), { program: v, pskin: m && m.skins[0] ? m.skins[0].dir : "", pskinPicked: false }); },
     pskin: (v) => setPage(curPageId(), { pskin: v, pskinPicked: true }),
+    moreProg: () => setUi({ moreProg: !S().ui.moreProg }),
     pskinClear: () => { const m = findModule(pageOf(curPageId()).program); setPage(curPageId(), { pskin: m && m.skins[0] ? m.skins[0].dir : "", pskinPicked: false }); },
     skinClear: () => setPage(curPageId(), { skin: "" }),   // 프로그램 디자인은 항상 하나가 선택된 상태
     skinPick: () => setPage(curPageId(), { pickSkin: true }),
