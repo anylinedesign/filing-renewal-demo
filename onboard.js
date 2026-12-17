@@ -93,11 +93,11 @@ window.createOnboard = function (ctx) {
     hello.classList.toggle("hide", !first);
     if (first) hello.replaceChildren(
       h("b", {}, `안녕하세요, ${(st.contact && st.contact.name) || "담당자"} 님! 반갑습니다.`),
-      h("span", {}, `${church} 홈페이지를 애니라인이 정성껏 만들어 드리겠습니다. 시작 전에 왼쪽 순서대로 준비해 주세요.`));
-    document.getElementById("obSteps").replaceChildren(...stepItems());
-    document.getElementById("obTitle").textContent = i === 0 ? `필수정보 ${e + 1}. ${ess.title || ""}` : ["", "교회에서 쓰실 프로그램을 골라 주세요", "교회에서 쓰실 게시판을 골라 주세요"][i];
+      h("span", {}, `${church} 홈페이지를 애니라인이 정성껏 만들어 드리겠습니다. 시작 전에 몇 가지만 여쭤볼게요. 모르는 항목은 비워 두셔도 됩니다.`));
+    document.getElementById("obSteps").replaceChildren();   // 단계 표시 없이 한 화면씩 (할 일이 많아 보이지 않게)
+    document.getElementById("obTitle").textContent = i === 0 ? `${ess.title || ""}${/정보$/.test(ess.title || "") ? "를" : " 정보를"} 입력해 주세요` : ["", "교회에서 쓰실 프로그램을 골라 주세요", "교회에서 쓰실 게시판을 골라 주세요"][i];
     document.getElementById("obLead").textContent = [
-      "잘 모르시거나 지금 준비가 어려운 항목은 건너뛰고 나중에 왼쪽 메뉴에서 입력하셔도 됩니다.",
+      "잘 모르시거나 지금 준비가 어려운 항목은 비워 두고 [다음]을 누르세요. 나중에 왼쪽 메뉴에서 입력하실 수 있습니다.",
       "선택한 프로그램은 메뉴에 자동으로 들어갑니다. 진행 중에도 왼쪽 [프로그램 선택]에서 바꿀 수 있습니다.",
       "선택한 게시판은 메뉴에 자동으로 들어갑니다. 진행 중에도 왼쪽 [게시판 선택]에서 바꿀 수 있습니다."][i];
     document.getElementById("obLead").classList.toggle("hide", first);   // 첫 페이지는 인사가 대신
@@ -106,7 +106,7 @@ window.createOnboard = function (ctx) {
     host.replaceChildren(i === 1 ? programPicker(false) : i === 2 ? boardPicker(false) : "");
     host.classList.toggle("hide", i === 0);
     document.getElementById("obPrev").classList.toggle("hide", first);
-    document.getElementById("obSkip").classList.toggle("hide", i !== 0);
+    document.getElementById("obSkip").classList.add("hide");   // 건너뛰기 없이 [다음]으로만 (비워 두고 넘어가면 나중에 입력)
     document.getElementById("obSkip").textContent = e === ESS().length - 1 ? "건너뛰고 나중에 입력하기" : "필수정보 모두 나중에 입력하기";
     document.getElementById("obNext").textContent = i === 2 ? "선택 완료 · 진행 방식 고르기" : "다음";
   }
@@ -148,8 +148,9 @@ window.createOnboard = function (ctx) {
       : i === 1 ? ctx.set({ obStep: 0, essTab: list[list.length - 1].key }) : ctx.set({ obStep: i - 1 });
     if (t.id === "obSkip") { ctx.toast("필수정보는 나중에 왼쪽 메뉴에서 입력하실 수 있습니다."); return ctx.set({ obStep: 1 }); }
     if (t.id === "obNext") {
-      if (i === 0 && k < list.length - 1) return ctx.set({ essTab: list[k + 1].key });   // 필수정보 4단계를 차례로
-      if (i < 2) return ctx.set({ obStep: i + 1 });
+      const saved = i === 0 && ctx.essCommit ? ctx.essCommit(curEss().key) : {};
+      if (i === 0 && k < list.length - 1) return ctx.set({ ...saved, essTab: list[k + 1].key });   // 6화면 모두 [다음]으로 차례대로
+      if (i < 2) return ctx.set({ ...saved, obStep: i + 1 });
       finish("준비가 끝났습니다. 진행 방식을 골라 주세요.");
     }
   });

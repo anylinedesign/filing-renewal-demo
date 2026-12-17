@@ -1278,3 +1278,13 @@ body:has(#onboard:not(.hide)) .toast{top:16px;bottom:auto;left:50%;right:auto;tr
 /* ===== v0.3 rev.8 — 프로그램·게시판 카드 부연 설명 제거 (이름만) ===== */
 .pick-card{align-items:center}
 .ob-box .pick-card{padding:10px 10px}
+
+/* ===== v0.3 rev.9 — 안내 모달: 단계 표시 없이 한 화면씩 ===== */
+.ob-box{grid-template-columns:minmax(0,1fr);width:min(760px,100%);max-height:min(600px,100%)}
+.ob-box:has(#obEss:not(.hide)){height:min(600px,100%)}
+.ob-box > *{grid-column:1}
+.ob-box .ob-steps{display:none}
+.ob-box .ob-ess .act{display:none}   /* 안내 모달에선 [다음]이 저장을 겸함 */
+.ob-box:has(#obEss:not(.hide)){height:auto}   /* 한 화면씩: 내용만큼만 (빈 공간 없이) */
+.ob-box .ob-panel{flex:0 1 auto}
+.ob-box{grid-template-rows:auto auto auto auto}
