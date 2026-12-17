@@ -169,7 +169,7 @@
     const left = ESSENTIAL.length - state.done.length;
     $("#essBadgeText").textContent = left ? `남은 필수정보 ${left}개` : "필수정보 완료";
     $("#essBadge").className = "ess-badge " + (left ? "warn" : "ok");
-    $("#essTipCount").textContent = `필수정보 ${left}개가 남아 있습니다.`;
+    $("#essTipCount").textContent = `필수정보 ${left}개 미입력`;
     // 왼쪽 패널: 필수정보 항목별 상태 (누르면 그 항목을 펼쳐서 열기)
     $("#essSub").replaceChildren(...ESSENTIAL.map((it) => { const ok = state.done.includes(it.key);
       return h("li", {}, h("button", { type: "button", class: "ess-sub-item" + (ok ? " ok" : ""), "data-go": "essential", "data-ess-open": it.key },

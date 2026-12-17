@@ -1209,3 +1209,23 @@ label.sp-sub-link{display:block}
 .sidebar{overflow-y:auto}
 #step .title-row:has(#stepTabs){display:none}   /* 단계 탭 자리 비움 */
 .sb-label{font-family:var(--font);font-size:12px}
+
+/* ===== v0.3 rev.16 — 대메뉴 머리글 · 페이지 유형 라벨+편집 아이콘 · 안내 문구 축약 ===== */
+/* 페이지 목록: 대메뉴는 머리글(폴더 아이콘·굵게·하위 개수), 하위메뉴는 세로선 안쪽으로 */
+.tree-g{margin-top:12px}
+.tree-g:first-child{margin-top:4px}
+.tree-g > b.tree-menu{display:flex;align-items:center;gap:7px;margin:0 0 4px;padding:6px 10px;border-radius:var(--r-sm);background:var(--muted-bg);font-size:14px;font-weight:750;color:var(--text);text-decoration:none;border:0}
+.tree-menu .ic{width:16px;height:16px;color:var(--brand-700);flex:none}
+.tree-menu span{flex:1;min-width:0}
+.tree-menu small{font-size:12px;font-weight:600;color:var(--text-3)}
+.tree-g > ul{margin:0 0 0 17px;padding-left:6px;border-left:2px solid var(--line)}
+/* 편집 화면 머리: 경로 › 페이지 이름 [유형 라벨] (편집 아이콘) */
+.ed-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.type-chip{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;background:var(--brand-50);border:1px solid var(--brand-100,#c6ead8);color:var(--brand-700);font-size:12.5px;font-weight:700;white-space:nowrap}
+.type-chip.need{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn)}
+.type-edit{display:inline-grid;place-items:center;width:28px;height:28px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--text-2);cursor:pointer}
+.type-edit:hover{color:var(--brand-700);border-color:var(--brand-600)}
+.type-edit .ic{width:14px;height:14px}
+.type-line.open{margin-top:8px}
+/* 상단 필수정보 알림: 한 줄 짧게 */
+.ess-tip{gap:10px}

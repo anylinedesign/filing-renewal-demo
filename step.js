@@ -361,7 +361,8 @@ window.createStepUI = function (ctx) {
   const statusTag = (key) => { const t = statusTags(key); return t.length ? h("span", { class: "st-tags" }, t) : ""; };
   function tree(curId) {
     const marks = S().marks;
-    return S().menus.map((m) => h("div", { class: "tree-g" }, h("b", {}, m.name),
+    // 대메뉴는 머리글(아이콘·굵게·하위 개수), 하위메뉴는 그 아래 들여쓰기
+    return S().menus.map((m) => h("div", { class: "tree-g" }, h("b", { class: "tree-menu" }, icon("folder"), h("span", {}, m.name), h("small", {}, `${m.subs.length}`)),
       h("ul", {}, m.subs.map((s) => h("li", {}, h("button", { type: "button", class: "tree-item" + (s.id === curId ? " on" : "") + (s.depth ? " d1" : ""), "data-act": "page", "data-id": s.id },
         h("i", { class: "dot " + (marks[s.id] && marks[s.id].st === "fix" ? "fix" : pageDone(s) ? "ok" : "") }), h("span", { class: "ti-name" }, s.name), statusTag(s.id), h("small", {}, TYPE_SHORT[s.type])))))));
   }
@@ -378,13 +379,13 @@ window.createStepUI = function (ctx) {
     if (sel) return h("div", { class: "picked big page main-hero content-hero on" },
       h("span", { role: "button", tabindex: "0", class: "pk-thumb wide", "data-pv": `cat:page|${selIdx}`, "aria-label": "선택한 샘플 크게 보기" }, h("img", { src: pageThumb(sel.code), alt: "" }), h("span", { class: "pk-zoom" }, icon("search"))),
       h("div", {}, h("small", { class: "pk-label" }, "선택한 페이지 샘플"), h("b", {}, sel.code),
-        h("small", {}, "선택하신 샘플을 참고하여 메인 디자인 컨셉에 맞게 제작합니다."),
+        h("small", {}, "이 샘플을 참고해 제작합니다."),
         ro ? "" : h("span", { class: "picked-acts" },
           h("button", { type: "button", class: "text-link", "data-act": "samplePick" }, "샘플 변경"),
           h("button", { type: "button", class: "text-link muted-t", "data-act": "sampleClear" }, "선택 해제하고 디자이너에게 맡기기"))));
     return h("div", { class: "picked big page none-ok main-hero content-hero" },   // 고르기 전: 기본값(디자이너 제작)을 카드로, 샘플 고르기는 글자 링크
-      h("div", {}, h("small", { class: "pk-label" }, "페이지 디자인"), h("b", {}, "선택하신 메인 디자인에 맞게 담당 디자이너가 알아서 제작합니다"),
-        ro ? "" : h("span", { class: "picked-acts" }, h("button", { type: "button", class: "text-link", "data-act": "samplePick" }, "원하는 샘플 직접 고르기"))));
+      h("div", {}, h("b", {}, "메인 디자인에 맞춰 디자이너가 제작합니다"),
+        ro ? "" : h("span", { class: "picked-acts" }, h("button", { type: "button", class: "text-link", "data-act": "samplePick" }, "샘플 직접 고르기"))));
   }
   // 샘플 목록 — 고르는 동안만 왼쪽 칸에 나열
   function sampleList(s, p) {
@@ -404,18 +405,21 @@ window.createStepUI = function (ctx) {
           act: "sample", v: x.code, on: p.sample === x.code, img: pageThumb(x.code), name: x.code, zoom: `cat:page|${i}`,
           find: x.code, cats: "-" + x.cats.join("-") + "-" }))))),
         h("div", { class: "modal-act" },
-          h("span", { class: "sm-sel" }, p.sample ? h("span", {}, "선택: ", h("b", {}, p.sample)) : "선택하지 않으면 메인 디자인에 맞게 담당 디자이너가 알아서 제작합니다"),
+          h("span", { class: "sm-sel" }, p.sample ? h("span", {}, "선택: ", h("b", {}, p.sample)) : "고르지 않으면 디자이너가 제작합니다"),
           h("button", { type: "button", class: "btn" + (p.sample ? " primary" : ""), "data-act": "sampleClose" }, p.sample ? "선택 완료" : "닫기"))));
   }
-  // 페이지 유형 — 탭 대신 문장으로: "이 메뉴는 디자인 페이지입니다 · 유형 변경"
+  // 페이지 유형 — 페이지 이름 옆 라벨 + 편집 아이콘, 누르면 아래에 바꿀 유형
+  function typeChip(s, ro) {
+    const cur = TYPES.find(([v]) => v === s.type);
+    return [h("span", { class: "type-chip" + (cur ? "" : " need") }, cur ? cur[1] : "유형 선택 필요"),
+      ro || !cur ? "" : h("button", { type: "button", class: "type-edit", "data-act": "typeEdit", "aria-label": "페이지 유형 변경", title: "페이지 유형 변경" }, icon("pen"))];
+  }
   function typeLine(s, ro) {
     const open = !ro && (!s.type || S().ui.typeEdit === s.id);
     const cur = TYPES.find(([v]) => v === s.type);
-    const now = cur ? h("span", { class: "tl-now" }, "이 메뉴는 ", h("b", {}, cur[1]), "입니다")
-      : h("span", { class: "tl-now need" }, icon("alert"), "이 메뉴의 페이지 유형을 골라 주세요");
-    if (!open) return h("div", { class: "type-line" }, now, ro ? "" : h("button", { type: "button", class: "text-link", "data-act": "typeEdit" }, "유형 변경"));
-    return h("div", { class: "type-line open" }, now,
-      h("span", { class: "tl-opts" }, cur ? h("small", {}, "바꿀 유형") : "",
+    if (!open) return "";
+    return h("div", { class: "type-line open" },
+      h("span", { class: "tl-opts" }, h("small", {}, cur ? "바꿀 유형" : "페이지 유형"),
         TYPES.filter(([v]) => v !== s.type).map(([v, t]) => h("button", { type: "button", class: "tl-opt", "data-act": "ptype", "data-v": v }, t)),
         cur ? h("button", { type: "button", class: "text-link muted-t", "data-act": "typeEditClose" }, "취소") : ""));
   }
@@ -500,7 +504,7 @@ window.createStepUI = function (ctx) {
           browsing ? sampleList(s, p) : "")
       : h("div", { class: "ed-grid one" }, h("div", { class: "ed-col" }, ...typeDetail(s, p, ro)));
     const editor = epanel("editor",
-      h("div", { class: "ed-head" }, h("div", {}, h("span", { class: "crumb" }, crumbOf(s), " › "), h("b", {}, s.name)), typeLine(s, ro)),
+      h("div", { class: "ed-head" }, h("div", { class: "ed-title" }, h("span", { class: "crumb" }, crumbOf(s), " › "), h("b", {}, s.name), ...typeChip(s, ro)), typeLine(s, ro)),
       markNote(s.id), body);
     return h("div", { class: "step-grid g-sub" },
       panel("tree-panel", head("페이지", `${pr.pagesDone} / ${pr.pagesTotal} 완료`),
