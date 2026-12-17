@@ -1313,3 +1313,7 @@ body:has(#onboard:not(.hide)) .toast{top:16px;bottom:auto;left:50%;right:auto;tr
 .ob-box .pick-card{padding:8px 10px}
 .ob-box .board-add{max-width:none}
 .ob-box .ob-ess .ep-opt input[type=radio]{height:14px;min-height:0;width:14px;flex:none}
+/* v0.3 rev.11 — 안내 모달 버튼 글자 줄바꿈 방지: [이전]은 글자만큼, [다음]이 나머지 */
+.ob-box .ob-foot .btn{white-space:nowrap}
+.ob-box .ob-foot #obPrev{flex:none;padding:0 16px}
+.ob-box .ob-foot #obNext{flex:1;min-width:0}
