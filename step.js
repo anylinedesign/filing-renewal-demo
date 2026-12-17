@@ -63,9 +63,27 @@ window.createStepUI = function (ctx) {
     return { menus, pages };
   }
   // 고른 프로그램·게시판으로 메뉴를 새로 만듦 (수정 전 기준선도 함께)
-  function menusPatch(programs = S().programs || [], boards = S().boards || []) {
-    const { menus, pages } = buildMenus(programs, boards);
-    return { menus, pages, menuBase: menuShape(menus), ui: { ...(S() ? S().ui : {}), menu: menus[0].id, page: menus[0].subs[0].id } };
+  // 리뉴얼 고객: 기존 운영 홈페이지 메뉴를 복제해 시작 (기존 sitemapSet.php — 직원이 고객 입력 전에 세팅하던 것을 진입 시 자동으로)
+  //   시안용 예시 메뉴. 실서버는 고객 운영 사이트 DB(setMstrMenu/setSubMenu/setSubModule/setSubLink)에서 읽음
+  const RENEWAL_MENUS = [["교회소개", [["인사말", "design"], ["교회연혁", "module", "history"], ["섬기는 사람들", "module", "people"], ["오시는 길", "module", "map"]]],
+    ["예배와 말씀", [["예배안내", "design"], ["주일설교", "module", "vod"], ["주보", "board"]]],
+    ["교회소식", [["교회소식", "board"], ["교회앨범", "board"], ["교회일정", "module", "schedule"]]],
+    ["양육과 훈련", [["새가족 안내", "design"], ["제자훈련", "design"]]]];
+  function renewalMenus() {
+    const pages = {}, programs = [], boards = [];
+    const menus = RENEWAL_MENUS.map(([name, subs]) => ({ id: nid(), name, subs: subs.map(([n, t, prog]) => {
+      const x = sub(n, t);
+      if (prog) { pages[x.id] = progPage(prog); if (!programs.includes(prog)) programs.push(prog); }
+      if (t === "board" && !boards.includes(n)) boards.push(n);
+      return x; }) }));
+    return { menus, pages, programs, boards };
+  }
+  // 시작 메뉴: 신규 = 고른 프로그램·게시판으로 기본 메뉴 / 리뉴얼 = 기존 홈페이지 메뉴 (선택 목록도 기존 메뉴 기준)
+  function menusPatch(programs, boards, build) {
+    const st = S() || {}, b = build || st.build || "new";
+    const r = b === "renewal" ? renewalMenus() : { ...buildMenus(programs || st.programs || [], boards || st.boards || []) };
+    const extra = b === "renewal" ? { programs: r.programs, boards: r.boards } : {};
+    return { menus: r.menus, pages: r.pages, menuBase: menuShape(r.menus), ...extra, ui: { ...(st.ui || {}), menu: r.menus[0].id, page: r.menus[0].subs[0].id } };
   }
 
   // 자료수집 중 프로그램·게시판 선택을 바꾸면 메뉴에도 반영 (넣기/빼기). 뺄 수 없으면 null
@@ -320,9 +338,9 @@ window.createStepUI = function (ctx) {
       ro ? "" : h("div", { class: "add-row" },
         h("input", { id: "newMenu", placeholder: menus.length >= MAX_MENU ? "대메뉴는 최대 9개입니다" : "새 대메뉴 이름", disabled: menus.length >= MAX_MENU }),
         h("button", { type: "button", class: "btn sm", "data-act": "addMenu", disabled: menus.length >= MAX_MENU }, icon("plus"), "추가")),
-      ro || (!staff && menus.length) ? "" : h("div", { class: "map-tools" },
-        h("button", { type: "button", class: "link sm", "data-act": "menuDefault" }, "기본 메뉴 불러오기"),
-        staff ? h("button", { type: "button", class: "link sm", "data-act": "menuRenewal" }, "리뉴얼 사이트맵 세팅") : "",
+      st.build === "renewal" ? h("p", { class: "map-origin" }, icon("check-circle"), "기존 홈페이지 메뉴에서 시작했습니다") : "",
+      ro || !staff ? "" : h("div", { class: "map-tools" },
+        // 시작 메뉴는 진입 때 이미 정해짐(신규=고른 항목, 리뉴얼=기존 홈페이지 메뉴). 여기선 직원 초기화만 (기존 sitemapReset.php)
         staff ? (st.ui.pendingReset
           ? h("button", { type: "button", class: "chip danger", "data-act": "menuReset" }, "메뉴·페이지 자료 모두 삭제")
           : h("button", { type: "button", class: "link sm danger-t", "data-act": "menuReset" }, "메뉴 초기화")) : ""));
@@ -338,9 +356,9 @@ window.createStepUI = function (ctx) {
       : panel("", ro ? h("p", { class: "empty-hint" }, "등록된 메뉴가 없습니다.") : h("div", { class: "map-empty" },
           h("b", {}, "메뉴를 어떻게 시작할까요?"),
           h("div", { class: "me-acts" },
-            h("button", { type: "button", class: "btn primary", "data-act": "menuDefault" }, "기본 메뉴로 시작하기"),
+            h("button", { type: "button", class: "btn primary", "data-act": "menuDefault" }, st.build === "renewal" ? "기존 홈페이지 메뉴 다시 불러오기" : "기본 메뉴로 시작하기"),
             h("button", { type: "button", class: "btn outline", "data-act": "menuSelf" }, "직접 구성하기")),
-          h("small", {}, "기본 메뉴는 교회 홈페이지에 많이 쓰는 구성입니다. 불러온 뒤 자유롭게 고칠 수 있습니다.")));
+          h("small", {}, st.build === "renewal" ? "지금 운영 중인 홈페이지의 메뉴를 그대로 가져옵니다." : "고르신 프로그램·게시판이 들어간 기본 메뉴입니다.")));
     return h("div", { class: "step-grid g-map" }, left, right);
   }
 
@@ -565,10 +583,9 @@ window.createStepUI = function (ctx) {
     subDel: (v, d) => mapSubs(Number(d.menu), (subs) => subs.filter((s) => s.id !== Number(d.id))),
     subDepth: (v, d) => mapSubs(Number(d.menu), (subs) => subs.map((s) => (s.id === Number(d.id) ? { ...s, depth: s.depth ? 0 : 1 } : s))),
     menuSelf: () => { const el = document.getElementById("newMenu"); if (el) el.focus(); },
-    menuDefault: () => { ctx.set(menusPatch()); ctx.toast("기본 메뉴를 불러왔습니다. 고르신 프로그램·게시판이 함께 들어갑니다."); },
+    menuDefault: () => { ctx.set(menusPatch()); ctx.toast(S().build === "renewal" ? "기존 홈페이지 메뉴를 불러왔습니다." : "기본 메뉴를 불러왔습니다."); },
     menuReset: () => { if (!S().ui.pendingReset) return setUi({ pendingReset: true });
       ctx.set({ menus: [], pages: {}, ui: { ...S().ui, pendingReset: false, menu: null, page: null } }); ctx.toast("메뉴를 초기화했습니다."); },
-    menuRenewal: () => { ctx.set(menusPatch()); ctx.toast("기존 운영 사이트의 메뉴를 복제했습니다."); },
     page: (v, d) => setUi({ page: Number(d.id) }),
     ptype: (v) => { const s = findSub(curPageId()); if (!s) return;
       mapSubs(s.menu.id, (subs) => subs.map((x) => (x.id === s.id ? { ...x, type: v } : x)));

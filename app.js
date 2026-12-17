@@ -112,9 +112,9 @@
     essList: ESSENTIAL.map(({ key, title }) => ({ key, title })),   // 안내 모달의 필수정보 4화면
     // [다음]으로 넘어갈 때: 다 채운 항목은 저장(완료), 비어 있으면 그대로 넘어감 (나중에 입력)
     essCommit: (key) => (!essMissing(key).length && !state.done.includes(key) ? { done: [...state.done, key] } : {}),
-    rebuild: () => (stepUI.menusEdited() ? {} : stepUI.menusPatch()) });   // 메뉴를 손대지 않았으면 고른 대로 다시 정렬
+    rebuild: () => (stepUI.menusEdited() || state.build === "renewal" ? {} : stepUI.menusPatch()) });   // 리뉴얼은 기존 메뉴 유지   // 메뉴를 손대지 않았으면 고른 대로 다시 정렬
   const initial = () => { const ob = onboard.initialState(); return { ...stepUI.initialState(ob.programs, ob.boards), ...ob,
-    role: "customer", screen: "choose", prev: "choose", mode: "", bulkStatus: "draft",
+    role: "customer", screen: "choose", prev: "choose", mode: "", bulkStatus: "draft", build: "new",   // build: 구축유형 신규 | 리뉴얼
     contact: { name: "김교회", phone: "010-0000-0000", email: "office@example.org" },   // 교회 측 담당자 (예시 값)
     staffInCharge: { name: "홍길동 과장", ext: "000" },                                  // 우리 자료수집 담당자 (예시 값)
     files: [], memo: "", preview: null, submitAt: null, dueAt: null, overdue: false,
@@ -768,9 +768,13 @@
 
   // ---------- 시뮬레이션 ----------
   $("#simOverdue").addEventListener("click", () => setState({ overdue: !state.overdue }));
-  $("#resetDemo").addEventListener("click", () => { state = initial(); $("#svcPick").value = state.svc;
+  $("#resetDemo").addEventListener("click", () => { state = initial(); $("#svcPick").value = state.svc; $("#buildPick").value = state.build;
     clearTimeout(saveTimer); $("#saveText").textContent = "입력한 내용은 자동 저장됩니다"; $("#toast").classList.add("hide"); render(); });
   $("#svcPick").addEventListener("change", (e) => setState({ svc: e.target.value }));
+  // 구축유형(신규/리뉴얼): 실서버는 구축신청 정보로 정해짐 → 시작 메뉴가 달라짐
+  $("#buildPick").addEventListener("change", (e) => { const b = e.target.value;
+    setState({ build: b, ...stepUI.menusPatch(null, null, b) });
+    toast(b === "renewal" ? "리뉴얼: 기존 홈페이지 메뉴로 시작합니다." : "신규: 고른 프로그램·게시판으로 기본 메뉴를 만듭니다."); });
 
   render();
 })();
