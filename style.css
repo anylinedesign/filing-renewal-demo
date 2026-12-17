@@ -1220,3 +1220,54 @@ body:has(#onboard:not(.hide)) .toast{top:16px;bottom:auto;left:50%;right:auto;tr
 .ob-box .ob-ess .act{margin-top:-2px}
 .ob-box:has(#obEss:not(.hide)){height:min(560px,100%)}   /* 필수정보 탭을 오가도 모달 크기 고정 */
 .ob-box:not(:has(#obEss:not(.hide))) .ob-panel{flex:0 1 auto}
+
+/* ===== v0.3 rev.6 — 안내 모달: 과정 탭을 왼쪽 세로 나열, 내용 상하 간격 여유 ===== */
+.ob-box{display:grid;grid-template-columns:196px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;
+  width:min(900px,100%);max-height:min(620px,100%);padding:0;overflow:hidden}
+.ob-box:has(#obEss:not(.hide)){height:min(620px,100%)}
+.ob-box > *{grid-column:2}
+.ob-box .ob-steps{grid-column:1;grid-row:1 / -1;flex-direction:column;justify-content:flex-start;gap:6px;max-width:none;width:auto;margin:0;
+  padding:22px 12px;background:var(--subtle,#fafaf9);border-right:1px solid var(--line)}
+.ob-box .ob-steps li{flex:none;border:1px solid transparent;border-radius:var(--r-md)!important;background:none;padding:10px 10px;gap:10px;box-shadow:none}
+.ob-box .ob-steps li + li{border-left:1px solid transparent}
+.ob-box .ob-steps li::after{display:none!important}
+.ob-box .ob-steps li.cur{background:var(--surface);border-color:var(--brand-600);box-shadow:0 1px 4px rgba(12,10,9,.08)}
+.ob-box .ob-steps .sp-num{width:24px;height:24px;font-size:12px}
+.ob-box .ob-steps b{font-size:14px}
+.ob-box .ob-steps small{font-size:11.5px;white-space:normal}
+.ob-box .ob-hello{margin:22px 24px 0}
+.ob-box .ob-head{margin:22px 24px 0;text-align:left}
+.ob-box .ob-head .page-title{font-size:18px;margin:0 0 4px}
+.ob-box .ob-head .lead{font-size:13px}
+.ob-box .ob-hello:not(.hide) + .ob-steps + .ob-head.hide + .ob-panel,
+.ob-box .ob-panel{margin:16px 24px 0;padding:16px 16px}
+.ob-box .ob-foot{margin:14px 24px 18px}
+.ob-close{z-index:2}
+/* 내용 상하 간격 여유 */
+.ob-box .pick-area{gap:14px}
+.ob-box .pick-grid{gap:8px}
+.ob-box .pick-card{padding:9px 10px}
+.ob-box .pc-text{gap:2px}
+.ob-box .ob-ess{gap:14px}
+.ob-box .ob-ess .ess-panel{gap:12px}
+.ob-box .ob-ess .ess-grid{gap:14px 10px}
+.ob-box .ob-ess .ess-fld{gap:5px}
+.ob-box .ob-ess .ess-help{margin-top:3px}
+.ob-box .ob-ess .ess-fld.wide:has(.ess-pick){row-gap:4px}
+.ob-box .ob-ess .cms-box{padding:10px 12px;gap:8px}
+.ob-box .ob-ess .ess-fld.wide:has(.ess-pick){grid-template-columns:118px minmax(0,1fr)}
+.ob-box .ob-ess .ess-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+/* 왼쪽 세로 단계: 필수정보 4단계 + 프로그램 · 게시판 */
+.ob-box .ob-ess .ess-tabs{display:none}
+.ob-box .ob-steps{gap:3px;padding:20px 12px;overflow:auto}
+.ob-box .ob-steps li{cursor:pointer;padding:8px 10px}
+.ob-box .ob-steps li:hover:not(.cur):not(.ob-group){background:var(--muted-bg)}
+.ob-box .ob-steps li.ob-group{cursor:default;padding:10px 10px 4px;border:0;font-size:12px;font-weight:700;color:var(--text-3);letter-spacing:.02em}
+.ob-box .ob-steps li.ob-group:first-child{padding-top:0}
+.ob-box .ob-steps li.ok .sp-num{background:var(--brand-50);color:var(--brand-700)}
+.ob-box .ob-steps li.ok small{color:var(--brand-700);font-weight:600}
+.ob-box .ob-steps li.cur .sp-num{background:var(--text);color:#fff}
+.ob-box .ob-steps .sp-num .ic{width:12px;height:12px}
+.ob-box .ob-steps small{white-space:nowrap}
+.ob-box .ob-hello{grid-row:1} .ob-box .ob-head{grid-row:2} .ob-box .ob-panel{grid-row:3} .ob-box .ob-foot{grid-row:4}
+.ob-box .ob-hello.hide + .ob-steps + .ob-head{margin-top:22px}

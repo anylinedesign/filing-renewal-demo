@@ -108,6 +108,7 @@
   }
   const onboard = window.createOnboard({ h, icon, get: () => state, set: (p) => setState(p), toast: (t) => toast(t), go: (sc) => go(sc),
     selPatch: (kind, v, on) => stepUI.selectionPatch(kind, v, on),
+    essList: ESSENTIAL.map(({ key, title }) => ({ key, title })),   // 안내 모달 왼쪽의 필수정보 4단계
     rebuild: () => (stepUI.menusEdited() ? {} : stepUI.menusPatch()) });   // 메뉴를 손대지 않았으면 고른 대로 다시 정렬
   const initial = () => { const ob = onboard.initialState(); return { ...stepUI.initialState(ob.programs, ob.boards), ...ob,
     role: "customer", screen: "choose", prev: "choose", mode: "", bulkStatus: "draft",

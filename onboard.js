@@ -61,8 +61,25 @@ window.createOnboard = function (ctx) {
   }
 
   // ---------- 처음 진입 안내 ----------
-  const stepItems = (i) => STEPS.map(([t, d], k) =>
-    h("li", { class: k === i ? "cur" : k < i ? "past" : "" }, h("span", { class: "sp-num" }, String(k + 1)), h("span", { class: "sp-text" }, h("b", {}, t), h("small", {}, d))));
+  // 왼쪽 세로 단계: 필수정보 4단계(도메인·고유번호증·결제정보·DB이전) → 프로그램 선택 → 게시판 선택
+  const ESS = () => ctx.essList || [];
+  function curEss() { const st = S(), list = ESS();
+    return list.find((x) => x.key === st.essTab) || list.find((x) => !(st.done || []).includes(x.key)) || list[0] || {}; }
+  const essIdx = () => Math.max(0, ESS().findIndex((x) => x.key === curEss().key));
+  function stepItems() {
+    const st = S(), i = st.obStep, e = essIdx(), done = st.done || [];
+    const li = (n, title, sub, cls, attrs) => h("li", { class: cls, role: "button", tabindex: "0", ...attrs },
+      h("span", { class: "sp-num" }, done.length && attrs["data-ob-ess"] && done.includes(attrs["data-ob-ess"]) ? icon("check") : String(n)),
+      h("span", { class: "sp-text" }, h("b", {}, title), h("small", {}, sub)));
+    return [
+      h("li", { class: "ob-group" }, "필수정보"),
+      ...ESS().map((x, k) => li(k + 1, x.title, done.includes(x.key) ? "입력 완료" : "미입력",
+        "ob-sub" + (i === 0 && k === e ? " cur" : "") + (done.includes(x.key) ? " ok" : ""), { "data-ob-ess": x.key })),
+      h("li", { class: "ob-group" }, "교회에서 쓰실 것"),
+      li(ESS().length + 1, "프로그램 선택", `${st.programs.length}개 선택`, i === 1 ? "cur" : "", { "data-ob-to": "1" }),
+      li(ESS().length + 2, "게시판 선택", `${st.boards.length}개 선택`, i === 2 ? "cur" : "", { "data-ob-to": "2" }),
+    ];
+  }
   // 고객이 처음 들어왔을 때만 (진행 방식을 아직 고르지 않음) 모달로 띄움
   const isOpen = () => { const st = S(); return st.role === "customer" && !st.onboarded && !st.mode; };
   function renderOnboard() {
@@ -71,26 +88,27 @@ window.createOnboard = function (ctx) {
     modal.classList.toggle("hide", !isOpen());
     if (!isOpen()) return;
     if (!wasOpen) requestAnimationFrame(() => document.getElementById("obNext").focus());
-    const st = S(), i = st.obStep;
+    const st = S(), i = st.obStep, e = essIdx(), ess = curEss(), first = i === 0 && e === 0;
     // 첫 페이지 인사 (교회 이름은 왼쪽 위 표시, 담당자 이름은 담당자 정보에서)
     const hello = document.getElementById("obHello"), church = (document.querySelector(".sb-brand b") || {}).textContent || "교회";
-    hello.classList.toggle("hide", i !== 0);
-    if (i === 0) hello.replaceChildren(
+    hello.classList.toggle("hide", !first);
+    if (first) hello.replaceChildren(
       h("b", {}, `안녕하세요, ${(st.contact && st.contact.name) || "담당자"} 님! 반갑습니다.`),
-      h("span", {}, `${church} 홈페이지를 애니라인이 정성껏 만들어 드리겠습니다. 시작 전에 아래 세 가지만 준비해 주세요.`));
-    document.querySelector(".ob-box .ob-head").classList.toggle("hide", i === 0);   // 첫 페이지는 인사 + 단계 표시로 충분 (모달 공간 확보)
-    document.getElementById("obSteps").replaceChildren(...stepItems(i));
-    document.getElementById("obTitle").textContent = ["필수정보를 입력해 주세요", "교회에서 쓰실 프로그램을 골라 주세요", "교회에서 쓰실 게시판을 골라 주세요"][i];
+      h("span", {}, `${church} 홈페이지를 애니라인이 정성껏 만들어 드리겠습니다. 시작 전에 왼쪽 순서대로 준비해 주세요.`));
+    document.getElementById("obSteps").replaceChildren(...stepItems());
+    document.getElementById("obTitle").textContent = i === 0 ? `필수정보 ${e + 1}. ${ess.title || ""}` : ["", "교회에서 쓰실 프로그램을 골라 주세요", "교회에서 쓰실 게시판을 골라 주세요"][i];
     document.getElementById("obLead").textContent = [
       "잘 모르시거나 지금 준비가 어려운 항목은 건너뛰고 나중에 왼쪽 메뉴에서 입력하셔도 됩니다.",
       "선택한 프로그램은 메뉴에 자동으로 들어갑니다. 진행 중에도 왼쪽 [프로그램 선택]에서 바꿀 수 있습니다.",
       "선택한 게시판은 메뉴에 자동으로 들어갑니다. 진행 중에도 왼쪽 [게시판 선택]에서 바꿀 수 있습니다."][i];
+    document.getElementById("obLead").classList.toggle("hide", first);   // 첫 페이지는 인사가 대신
     const essHost = document.getElementById("obEss");
     essHost.classList.toggle("hide", i !== 0);
     host.replaceChildren(i === 1 ? programPicker(false) : i === 2 ? boardPicker(false) : "");
     host.classList.toggle("hide", i === 0);
-    document.getElementById("obPrev").classList.toggle("hide", i === 0);
+    document.getElementById("obPrev").classList.toggle("hide", first);
     document.getElementById("obSkip").classList.toggle("hide", i !== 0);
+    document.getElementById("obSkip").textContent = e === ESS().length - 1 ? "건너뛰고 나중에 입력하기" : "필수정보 모두 나중에 입력하기";
     document.getElementById("obNext").textContent = i === 2 ? "선택 완료 · 진행 방식 고르기" : "다음";
   }
   function renderPickScreens(ro) {
@@ -117,22 +135,28 @@ window.createOnboard = function (ctx) {
     ctx.set({ ...mp, [key]: toggle(S()[key], v) });
   }
   document.addEventListener("click", (e) => {
-    const t = e.target.closest && e.target.closest("[data-ob-prog],[data-ob-board],[data-ob-board-add],#obNext,#obPrev,#obSkip,#obClose");
+    const t = e.target.closest && e.target.closest("[data-ob-prog],[data-ob-board],[data-ob-board-add],#obNext,#obPrev,#obSkip,#obClose,[data-ob-ess],[data-ob-to]");
     if (!t || t.disabled) return;
     if (t.dataset.obProg) return pick("program", "programs", t.dataset.obProg);
     if (t.dataset.obBoard) return pick("board", "boards", t.dataset.obBoard);
     if (t.dataset.obBoardAdd) return addBoard();
     const i = S().obStep;
     if (t.id === "obClose") return finish("기본 선택으로 시작합니다. 프로그램·게시판은 왼쪽 메뉴에서 언제든 바꿀 수 있습니다.");
-    if (t.id === "obPrev") return ctx.set({ obStep: Math.max(0, i - 1) });
+    if (t.dataset.obEss) return ctx.set({ obStep: 0, essTab: t.dataset.obEss });
+    if (t.dataset.obTo) return ctx.set({ obStep: Number(t.dataset.obTo) });
+    const k = essIdx(), list = ESS();
+    if (t.id === "obPrev") return i === 0 ? ctx.set({ essTab: list[Math.max(0, k - 1)].key })
+      : i === 1 ? ctx.set({ obStep: 0, essTab: list[list.length - 1].key }) : ctx.set({ obStep: i - 1 });
     if (t.id === "obSkip") { ctx.toast("필수정보는 나중에 왼쪽 메뉴에서 입력하실 수 있습니다."); return ctx.set({ obStep: 1 }); }
     if (t.id === "obNext") {
+      if (i === 0 && k < list.length - 1) return ctx.set({ essTab: list[k + 1].key });   // 필수정보 4단계를 차례로
       if (i < 2) return ctx.set({ obStep: i + 1 });
       finish("준비가 끝났습니다. 진행 방식을 골라 주세요.");
     }
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && e.target.id === "obBoardNew") { e.preventDefault(); addBoard(); }
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[data-ob-ess],[data-ob-to]")) { e.preventDefault(); e.target.click(); }
     if (e.key === "Escape" && isOpen() && !document.querySelector(".modal:not(.hide):not(#onboard)")) finish("기본 선택으로 시작합니다. 프로그램·게시판은 왼쪽 메뉴에서 언제든 바꿀 수 있습니다.");
   });
 
