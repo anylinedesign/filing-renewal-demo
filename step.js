@@ -247,7 +247,7 @@ window.createStepUI = function (ctx) {
   }
   function mainModal() {
     const m = S().main, rule = svc(), sel = CAT.main.find((d) => d.code === m.design);
-    return h("div", { class: "modal sample-modal", "data-act": "sampleBackdrop", role: "dialog", "aria-modal": "true", "aria-label": "메인 디자인 고르기" },
+    return h("div", { class: "modal sample-modal", "data-act": "sampleBackdrop", role: "region", "aria-label": "메인 디자인 고르기" },
       h("div", { class: "modal-box sample-box open main-modal" },
         h("div", { class: "sb-head" }, h("div", {}, h("h3", {}, "메인 디자인 고르기"), h("small", { class: "muted" }, rule.mainHint)),
           h("button", { type: "button", class: "ibtn", "data-act": "sampleClose", "aria-label": "닫기" }, icon("x"))),
@@ -394,7 +394,7 @@ window.createStepUI = function (ctx) {
     const catSel = h("select", { class: "pk-cat", "data-filter-cat": gridId, "aria-label": "샘플 분류" },
       h("option", { value: "" }, "분류 전체"),
       CAT.pageCats.map((c) => h("option", { value: c.code, selected: c.code === cat }, (c.parent ? "　└ " : "") + c.name)));
-    return h("div", { class: "modal sample-modal", "data-act": "sampleBackdrop", role: "dialog", "aria-modal": "true", "aria-label": "페이지 샘플 고르기" },
+    return h("div", { class: "modal sample-modal", "data-act": "sampleBackdrop", role: "region", "aria-label": "페이지 샘플 고르기" },
       h("div", { class: "modal-box sample-box open" },
         h("div", { class: "sb-head" }, h("div", {}, h("h3", {}, "페이지 샘플 고르기"), h("small", { class: "muted" }, `${crumbOf(s)} › ${s.name}`)),
           h("button", { type: "button", class: "ibtn", "data-act": "sampleClose", "aria-label": "닫기" }, icon("x"))),
@@ -431,7 +431,7 @@ window.createStepUI = function (ctx) {
         ro || mod.skins.length < 2 ? "" : h("button", { type: "button", class: "btn outline sm", "data-act": "skinPick" }, "디자인 변경")));
   }
   function skinModal(mod, p) {
-    return h("div", { class: "modal sample-modal", "data-act": "sampleBackdrop", role: "dialog", "aria-modal": "true", "aria-label": "프로그램 화면 디자인 고르기" },
+    return h("div", { class: "modal sample-modal", "data-act": "sampleBackdrop", role: "region", "aria-label": "프로그램 화면 디자인 고르기" },
       h("div", { class: "modal-box sample-box open fit" },
         h("div", { class: "sb-head" }, h("div", {}, h("h3", {}, "프로그램 화면 디자인 고르기"), h("small", { class: "muted" }, mod.name)),
           h("button", { type: "button", class: "ibtn", "data-act": "sampleClose", "aria-label": "닫기" }, icon("x"))),
@@ -450,7 +450,7 @@ window.createStepUI = function (ctx) {
           h("div", {}, h("small", { class: "pk-label" }, changed ? "선택한 디자인" : "기본 디자인"), h("b", {}, b.name || b.dir),
             h("small", {}, `게시판 · 디자인 ${CAT.board.length}종`),
             ro ? "" : h("button", { type: "button", class: "btn outline sm", "data-act": "boardPick" }, "디자인 변경"))));
-      const modal = p.pickBoard && !ro ? h("div", { class: "modal sample-modal", "data-act": "sampleBackdrop", role: "dialog", "aria-modal": "true", "aria-label": "게시판 디자인 고르기" },
+      const modal = p.pickBoard && !ro ? h("div", { class: "modal sample-modal", "data-act": "sampleBackdrop", role: "region", "aria-label": "게시판 디자인 고르기" },
         h("div", { class: "modal-box sample-box open fit" },
           h("div", { class: "sb-head" }, h("div", {}, h("h3", {}, "게시판 디자인 고르기"), h("small", { class: "muted" }, s.name)),
             h("button", { type: "button", class: "ibtn", "data-act": "sampleClose", "aria-label": "닫기" }, icon("x"))),

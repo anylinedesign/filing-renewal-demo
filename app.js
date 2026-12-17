@@ -188,8 +188,10 @@
     renderContact();
     $("#sbProgN").textContent = `${state.programs.length}개 선택`;
     $("#sbBoardN").textContent = `${state.boards.length}개 선택`;
-    $("#sbProg").classList.toggle("on", state.screen === "programs");
-    $("#sbBoard").classList.toggle("on", state.screen === "boards");
+    $("#sbProg").classList.toggle("on", state.screen === "programs" && !state.drawer);
+    $("#sbHome").classList.toggle("on", !["programs", "boards"].includes(state.screen) && !state.drawer);
+    $("#essBadge").classList.toggle("on", !!state.drawer);
+    $("#sbBoard").classList.toggle("on", state.screen === "boards" && !state.drawer);
     onboard.renderOnboard();
     onboard.renderPickScreens(state.review !== "editing" || (state.role === "customer" && LOCKED.includes(state.bulkStatus)));
     renderBulk(); renderWait(); renderStep(); renderReview(); renderDone(); renderEssential(); renderPreview();
@@ -339,6 +341,13 @@
     return [st, `${pr.pagesDone} / ${pr.pagesTotal} 페이지 입력`];
   }
   function renderStepper(pr, needCheck) {
+    // 단계 탭은 왼쪽 패널 [자료수집] 아래에 (단계별 화면일 때)
+    const onStep = state.screen === "step";
+    $("#stepNav").classList.toggle("hide", !onStep);
+    $("#stepNav").replaceChildren(...STEP_KEYS.map((k, i) => { const [st, text] = stepStatus(k, pr, needCheck), cur = k === state.step;
+      return h("li", {}, h("button", { type: "button", class: "sn-item " + st + (cur ? " cur" : ""), "data-s": k, "aria-current": cur ? "step" : "false" },
+        h("span", { class: "sn-num" }, String(i + 1)),
+        h("span", { class: "sn-text" }, h("b", {}, STEP_NAMES[k], k !== "sub" ? stepUI.statusTags(k) : ""), h("small", {}, text)))); }));
     $$("#stepTabs li").forEach((li, i) => {
       const k = li.dataset.s, [st, text] = stepStatus(k, pr, needCheck), cur = k === state.step;
       li.className = st + (cur ? " cur" : "");
@@ -509,7 +518,8 @@
     if (roleBtn) { state = { ...state, role: roleBtn.dataset.role }; go(homeScreen()); return; }
     const goBtn = t.closest("[data-go]");
     if (goBtn) { const g = goBtn.dataset.go;
-      if (g === "essential") setState({ drawer: true, essFocus: goBtn.dataset.essOpen || null }); else go(g === "home" ? homeScreen() : g); return; }
+      if (g === "essential") setState({ drawer: true, essFocus: goBtn.dataset.essOpen || null });   // 필수정보: 페이지 안(오른쪽 내용 영역)에 펼침
+      else { if (state.drawer) state = { ...state, drawer: false }; go(g === "home" ? homeScreen() : g); } return; }
     const modeBtn = t.closest("[data-mode]");
     if (modeBtn) { if (state.mode) return;   // 방식은 한 번만 고름 (왔다갔다 금지)
       state = { ...state, mode: modeBtn.dataset.mode, log: addLog(modeBtn.dataset.mode === "bulk" ? "진행 방식: 한 번에 보내기" : "진행 방식: 단계별") }; go(modeBtn.dataset.mode); return; }
@@ -522,8 +532,8 @@
     if (stepUI.onClick(e)) return;
     const save = t.closest("[data-save]");
     if (save) { saveEssential(save.dataset.save); return; }
-    const tab = t.closest("#stepTabs li");
-    if (tab) setState({ step: tab.dataset.s,
+    const tab = t.closest("#stepTabs li, #stepNav [data-s]");
+    if (tab) setState({ step: tab.dataset.s, screen: resolve("step"), drawer: false,
       checked: state.role === "customer" && state.bulkStatus === "published" && !state.checked.includes(tab.dataset.s) ? [...state.checked, tab.dataset.s] : state.checked });
   });
   const closeDrawer = () => setState({ drawer: false });

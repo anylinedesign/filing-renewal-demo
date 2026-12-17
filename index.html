@@ -63,7 +63,13 @@
     </div>
   </div>
   <nav class="sb-nav">
-    <button class="sb-item" data-go="home"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="sbi-text"><span>진행 현황</span><small id="modeLabel"></small></span></button>
+    <!-- 묶음 1: 자료수집 (단계별 화면에선 1 메인 · 2 메뉴 구성 · 3 페이지별 자료) -->
+    <div class="sb-group">
+      <button class="sb-item sb-main" data-go="home" id="sbHome"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="sbi-text"><span>자료수집</span><small id="modeLabel"></small></span></button>
+      <ul class="step-nav hide" id="stepNav" aria-label="자료 입력 단계"></ul>
+    </div>
+    <!-- 묶음 2: 기본 정보 (자료수집과 별개로 언제든) -->
+    <div class="sb-label">기본 정보</div>
     <button class="sb-item" data-go="programs" id="sbProg"><svg class="ic" aria-hidden="true"><use href="#i-grip"/></svg><span class="sbi-text"><span>프로그램 선택</span><small id="sbProgN"></small></span></button>
     <button class="sb-item" data-go="boards" id="sbBoard"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><span class="sbi-text"><span>게시판 선택</span><small id="sbBoardN"></small></span></button>
     <button class="ess-badge warn" id="essBadge" data-go="essential"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg><span id="essBadgeText">남은 필수정보 4개</span></button>
@@ -306,7 +312,7 @@
 
 <!-- ⑥ 필수정보: 어느 화면에서든 여는 옆 패널 -->
 <div class="drawer-dim hide" id="drawerDim"></div>
-<aside class="drawer" id="essDrawer" role="dialog" aria-modal="true" aria-label="필수정보">
+<aside class="drawer" id="essDrawer" role="region" aria-label="필수정보">
   <div class="drawer-head">
     <div><h2>필수정보</h2><p class="muted">하던 작업은 그대로 있습니다. 항목별로 따로 저장할 수 있어요.</p></div>
     <button class="icon-btn" id="drawerClose" aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>닫기</button>
