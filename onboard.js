@@ -39,8 +39,7 @@ window.createOnboard = function (ctx) {
         return h("button", { type: "button", class: "pick-card" + (on ? " on" : ""), "data-ob-prog": m.dir, "aria-pressed": String(on), disabled: ro,
           title: on && u ? "빼면 메뉴에서도 빠집니다" : "" },
           h("span", { class: "pc-check" }, on ? icon("check") : ""),
-          h("span", { class: "pc-text" }, h("b", {}, m.name, m.paid ? h("em", { class: "paid" }, "유료") : ""),
-            h("small", {}, u ? `사용 중 · ${u.join(", ")}` : m.skins.length ? `화면 디자인 ${m.skins.length}종` : "")));
+          h("span", { class: "pc-text" }, h("b", {}, m.name, m.paid ? h("em", { class: "paid" }, "유료") : "")));
       })));
   }
   // ---------- 게시판 고르기 ----------
@@ -53,7 +52,7 @@ window.createOnboard = function (ctx) {
         return h("button", { type: "button", class: "pick-card" + (on ? " on" : ""), "data-ob-board": n, "aria-pressed": String(on), disabled: ro,
           title: on && u ? "빼면 메뉴에서도 빠집니다" : "" },
           h("span", { class: "pc-check" }, on ? icon("check") : ""),
-          h("span", { class: "pc-text" }, h("b", {}, n), h("small", {}, u ? `사용 중 · ${u.join(", ")}` : BOARD_LIST.includes(n) ? "" : "직접 추가")));
+          h("span", { class: "pc-text" }, h("b", {}, n)));
       })),
       ro ? "" : h("div", { class: "add-row board-add" },
         h("input", { id: "obBoardNew", placeholder: "게시판 이름 직접 추가 (예: 청년부 게시판)" }),

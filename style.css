@@ -1274,3 +1274,7 @@ body:has(#onboard:not(.hide)) .toast{top:16px;bottom:auto;left:50%;right:auto;tr
 
 /* ===== v0.3 rev.7 — 처리 알림(토스트)은 항상 왼쪽 아래 (데모 표시 위) ===== */
 .toast,body:has(#onboard:not(.hide)) .toast{left:16px;right:auto;top:auto;bottom:60px;transform:none;max-width:min(420px,calc(100vw - 32px))}
+
+/* ===== v0.3 rev.8 — 프로그램·게시판 카드 부연 설명 제거 (이름만) ===== */
+.pick-card{align-items:center}
+.ob-box .pick-card{padding:10px 10px}
