@@ -106,14 +106,17 @@
     saveTimer = setTimeout(() => { el.textContent = `저장 완료 ${fmtTime(new Date()).split(" ")[1]}`;
       document.getElementById("saveState").classList.remove("saving"); }, 600);
   }
-  const initial = () => ({ ...stepUI.initialState(),
-    role: "customer", screen: "choose", prev: "choose", mode: "", bulkStatus: "draft",
+  const onboard = window.createOnboard({ h, icon, get: () => state, set: (p) => setState(p), toast: (t) => toast(t), go: (sc) => go(sc),
+    selPatch: (kind, v, on) => stepUI.selectionPatch(kind, v, on),
+    rebuild: () => (stepUI.menusEdited() ? {} : stepUI.menusPatch()) });   // 메뉴를 손대지 않았으면 고른 대로 다시 정렬
+  const initial = () => { const ob = onboard.initialState(); return { ...stepUI.initialState(ob.programs, ob.boards), ...ob,
+    role: "customer", screen: "onboard", prev: "onboard", mode: "", bulkStatus: "draft",
     contact: { name: "김교회", phone: "010-0000-0000", email: "office@example.org" },   // 교회 측 담당자 (예시 값)
     staffInCharge: { name: "홍길동 과장", ext: "000" },                                  // 우리 자료수집 담당자 (예시 값)
     files: [], memo: "", preview: null, submitAt: null, dueAt: null, overdue: false,
     stopReason: "", returnedReason: "", done: [], essVals: {}, step: "main", log: [], checked: [], drawer: false,
     review: "editing", reviewComment: "", reviewRound: 0, reviewAt: null, reviewDue: null, // 최종 검수: editing → reviewing → (editing+코멘트 | completed)
-  });
+  }; };
   let state = initial();
   const setState = (patch) => { state = { ...state, ...patch }; render(); };
   const addLog = (text) => [...state.log, `${fmtTime(new Date())} ${state.role === "staff" ? "[직원]" : "[고객]"} ${text}`];
@@ -129,6 +132,10 @@
   }
   function resolve(requested) {
     if (requested === "essential") return "essential";        // 필수정보는 언제나 허용
+    if (requested === "programs" || requested === "boards") return requested;   // 프로그램·게시판 선택은 언제나 열람 (잠긴 상태엔 읽기 전용)
+    // 처음 진입: 고객이 시작 준비를 마치기 전에는 안내 단계부터 (직원은 건너뜀)
+    if (state.role === "customer" && !state.onboarded && !state.mode) return "onboard";
+    if (requested === "onboard") return state.role === "customer" && !state.onboarded ? "onboard" : homeScreen();
     // 최종 검수 중: 고객은 검수 대기 화면만, 직원은 검수 화면 + 기존 화면 열람
     if (state.review === "reviewing") return state.role === "staff" && requested === "step" ? "step" : "review";
     if (state.review === "completed") return requested === "step" ? "step" : "done"; // 완료 후엔 읽기 전용 열람만
@@ -146,6 +153,7 @@
 
   // ---------- 렌더 ----------
   function render() {
+    const sync = onboard.syncPatch(); if (sync) state = { ...state, ...sync };   // 페이지에서 쓰는 프로그램·게시판을 선택 목록에 반영
     const screen = resolve(state.screen);
     if (screen !== state.screen) state = { ...state, screen };
     $$(".screen").forEach((s) => s.classList.toggle("on", s.id === state.screen));
@@ -172,6 +180,12 @@
     $("#essDrawer").classList.toggle("open", state.drawer);
     $("#drawerDim").classList.toggle("hide", !state.drawer);
     renderContact();
+    $("#sbProgN").textContent = `${state.programs.length}개 선택`;
+    $("#sbBoardN").textContent = `${state.boards.length}개 선택`;
+    $("#sbProg").classList.toggle("on", state.screen === "programs");
+    $("#sbBoard").classList.toggle("on", state.screen === "boards");
+    onboard.renderOnboard();
+    onboard.renderPickScreens(state.review !== "editing" || (state.role === "customer" && LOCKED.includes(state.bulkStatus)));
     renderBulk(); renderWait(); renderStep(); renderReview(); renderDone(); renderEssential(); renderPreview();
   }
 
@@ -467,7 +481,9 @@
     if (state.essFocus) state = { ...state, essTab: state.essFocus, essFocus: null };   // 왼쪽 패널에서 누른 항목
     const first = ESSENTIAL.find((it) => !state.done.includes(it.key)) || ESSENTIAL[0];
     const it = ESSENTIAL.find((x) => x.key === state.essTab) || first, v = essVals(it.key), ok = state.done.includes(it.key);
-    $("#essList").replaceChildren(
+    const essTarget = state.screen === "onboard" && state.obStep === 0 ? $("#obEss") : $("#essList");   // 처음 안내 1단계에서는 그 화면 안에 표시
+    ($("#obEss") === essTarget ? $("#essList") : $("#obEss")).replaceChildren();
+    essTarget.replaceChildren(
       h("div", { class: "ess-tabs", role: "tablist" }, ESSENTIAL.map((x, i) => { const d = state.done.includes(x.key);
         return h("button", { type: "button", role: "tab", class: "ess-tab" + (x.key === it.key ? " on" : "") + (d ? " ok" : ""), "aria-selected": String(x.key === it.key), "data-ess-tab": x.key },
           h("span", { class: "et-no" }, d ? icon("check") : String(i + 1).padStart(2, "0")), h("span", {}, x.title)); })),

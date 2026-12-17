@@ -42,17 +42,61 @@ window.createStepUI = function (ctx) {
   const sub = (name, type, depth = 0) => ({ id: nid(), name, type, depth });
   // 기본 메뉴에서 바뀐 것이 있는지 (이름·유형·단계·순서) — 단계 카드의 "수정 전" 표시용
   const menuShape = (menus) => JSON.stringify(menus.map((m) => [m.name, m.subs.map((x) => [x.name, x.type, x.depth || 0])]));
-  const menusEdited = () => menuShape(S().menus) !== menuShape(DEFAULT_MENUS());
-  const DEFAULT_MENUS = () => [
-    { id: nid(), name: "교회소개", subs: [sub("인사말", "design"), sub("교회연혁", "design"), sub("섬기는 사람들", "module"), sub("오시는 길", "module")] },
-    { id: nid(), name: "예배안내", subs: [sub("예배시간", "design"), sub("주보", "board")] },
-    { id: nid(), name: "교회소식", subs: [sub("교회소식", "board"), sub("행사사진", "board")] },
-    { id: nid(), name: "다음세대", subs: [sub("교회학교", "design"), sub("유치부", "design", 1), sub("청년부", "design")] },
-  ];
+  const menusEdited = () => menuShape(S().menus) !== (S().menuBase || "");
 
-  function initialState() {
-    const menus = DEFAULT_MENUS();
-    return { svc: "select", main: { design: "", mix: "", text: "", files: [] }, menus, pages: {},
+  // 기본 메뉴 = 디자인 페이지 뼈대 + 교회에서 고른 프로그램·게시판 (자동으로 들어감)
+  const BASE_MENUS = [["교회소개", [["인사말"]]], ["예배안내", [["예배시간"]]], ["교회소식", []], ["다음세대", [["교회학교"], ["유치부", 1], ["청년부"]]]];
+  const PROG_PLACE = { history: ["교회소개", "교회연혁"], people: ["교회소개", "섬기는 사람들"], business: ["교회소개", "사역 소개"], map: ["교회소개", "오시는 길"],
+    vod: ["예배안내", "인터넷방송"], live: ["예배안내", "인터넷생방송"], worship: ["예배안내", "예배신청"], mcCheyne: ["예배안내", "성경읽기"],
+    schedule: ["교회소식", "교회 일정"], carte: ["다음세대", "식단표"], kidAdmission: ["다음세대", "입학 신청"] };
+  const PROG_ORDER = Object.keys(PROG_PLACE);
+  const BOARD_PLACE = { "주보": "예배안내", "설교 말씀": "예배안내", "교회학교 소식": "다음세대" };
+  const progPlace = (dir) => { const m = findModule(dir); return PROG_PLACE[dir] || ["교회소식", m ? m.name : dir]; };
+  const boardPlace = (name) => BOARD_PLACE[name] || "교회소식";
+  const progPage = (dir) => { const m = findModule(dir); return { program: dir, pskin: m && m.skins[0] ? m.skins[0].dir : "" }; };
+  function buildMenus(programs, boards) {
+    const menus = BASE_MENUS.map(([name, subs]) => ({ id: nid(), name, subs: subs.map(([n, d]) => sub(n, "design", d || 0)) }));
+    const pages = {}, put = (menuName, s) => { menus.find((m) => m.name === menuName).subs.push(s); return s; };
+    const progs = [...PROG_ORDER.filter((d) => programs.includes(d)), ...programs.filter((d) => !PROG_ORDER.includes(d))];
+    progs.forEach((d) => { const [mn, name] = progPlace(d); pages[put(mn, sub(name, "module")).id] = progPage(d); });
+    boards.forEach((b) => put(boardPlace(b), sub(b, "board")));
+    return { menus, pages };
+  }
+  // 고른 프로그램·게시판으로 메뉴를 새로 만듦 (수정 전 기준선도 함께)
+  function menusPatch(programs = S().programs || [], boards = S().boards || []) {
+    const { menus, pages } = buildMenus(programs, boards);
+    return { menus, pages, menuBase: menuShape(menus), ui: { ...(S() ? S().ui : {}), menu: menus[0].id, page: menus[0].subs[0].id } };
+  }
+
+  // 자료수집 중 프로그램·게시판 선택을 바꾸면 메뉴에도 반영 (넣기/빼기). 뺄 수 없으면 null
+  const pageHasData = (id) => { const p = pageOf(id); return !!(p.content.trim() || p.note.trim() || p.files.length || p.link.trim()); };
+  const subsFor = (kind, v) => allSubs().filter((x) => (kind === "board" ? x.type === "board" && x.name === v : x.type === "module" && pageOf(x.id).program === v));
+  function selectionPatch(kind, v, on) {
+    const st = S(), edited = menusEdited(), keepBase = (menus) => (edited ? {} : { menuBase: menuShape(menus) });
+    if (on) {
+      if (subsFor(kind, v).length) return {};
+      const [mn, name] = kind === "board" ? [boardPlace(v), v] : progPlace(v);
+      const s = sub(name, kind === "board" ? "board" : "module");
+      const has = st.menus.some((m) => m.name === mn);
+      const menus = has ? st.menus.map((m) => (m.name === mn ? { ...m, subs: [...m.subs, s] } : m)) : [...st.menus, { id: nid(), name: mn, subs: [s] }];
+      const pages = kind === "board" ? st.pages : { ...st.pages, [s.id]: progPage(v) };
+      ctx.toast(`'${mn} › ${name}' 메뉴에 자동으로 넣었습니다.`);
+      return { menus, pages, ...keepBase(menus) };
+    }
+    const hit = subsFor(kind, v);
+    if (!hit.length) return {};
+    if (hit.some((x) => pageHasData(x.id))) { ctx.toast("자료가 입력된 페이지에서 쓰고 있어 뺄 수 없습니다. 메뉴 구성에서 먼저 정리해 주세요."); return null; }
+    const ids = new Set(hit.map((x) => x.id));
+    const menus = st.menus.map((m) => ({ ...m, subs: m.subs.filter((x) => !ids.has(x.id)) }));
+    const pages = Object.fromEntries(Object.entries(st.pages).filter(([k]) => !ids.has(Number(k))));
+    const ui = ids.has(st.ui.page) ? { ...st.ui, page: (allSubs(menus)[0] || {}).id || null } : st.ui;
+    ctx.toast(`메뉴에서 '${hit.map((x) => x.name).join(", ")}' 페이지를 뺐습니다.`);
+    return { menus, pages, ui, ...keepBase(menus) };
+  }
+
+  function initialState(programs = [], boards = []) {
+    const { menus, pages } = buildMenus(programs, boards);
+    return { svc: "select", main: { design: "", mix: "", text: "", files: [] }, menus, pages, menuBase: menuShape(menus),
       ui: { menu: menus[0].id, page: menus[0].subs[0].id }, marks: {} };
   }
 
@@ -419,8 +463,13 @@ window.createStepUI = function (ctx) {
     if (s.type === "module") {
       const mod = findModule(p.program);
       // 한 줄: 왼쪽 프로그램 고르기 · 오른쪽 선택 결과(프로그램 + 화면 디자인)
-      const pick = fld("프로그램", h("div", { class: "chips" }, CAT.modules.map((m) => h("button", { type: "button", class: "chip lg" + (p.program === m.dir ? " on" : ""), "data-act": "program", "data-v": m.dir, "aria-pressed": String(p.program === m.dir) },
-        p.program === m.dir ? icon("check") : "", m.name, m.paid ? h("em", { class: "paid" }, "유료") : ""))));
+      // [프로그램 선택]에서 고른 프로그램을 먼저, 나머지는 아래 (다른 프로그램을 고르면 선택 목록에 자동 추가)
+      const chosen = S().programs || [], chip = (m) => h("button", { type: "button", class: "chip lg" + (p.program === m.dir ? " on" : ""), "data-act": "program", "data-v": m.dir, "aria-pressed": String(p.program === m.dir) },
+        p.program === m.dir ? icon("check") : "", m.name, m.paid ? h("em", { class: "paid" }, "유료") : "");
+      const mine = CAT.modules.filter((m) => chosen.includes(m.dir)), rest = CAT.modules.filter((m) => !chosen.includes(m.dir));
+      const pick = fld("프로그램", h("div", { class: "prog-groups" },
+        h("small", { class: "pg-label" }, "교회에서 선택한 프로그램"), h("div", { class: "chips" }, mine.map(chip)),
+        rest.length ? h("small", { class: "pg-label" }, "다른 프로그램") : "", rest.length ? h("div", { class: "chips muted-chips" }, rest.map(chip)) : ""));
       const sel = mod
         ? h("div", { class: "prog-sel on" },
             h("small", { class: "ps-label" }, icon("check-circle"), "선택한 프로그램"),
@@ -463,7 +512,7 @@ window.createStepUI = function (ctx) {
   let lastKey = "";
   function structureKey(ro) {
     const st = S(), p = pageOf(curPageId());
-    return JSON.stringify([st.step, ro, st.role, st.svc, st.review, st.bulkStatus, st.mode, st.ui, st.menus, st.marks, st.main.design, st.main.files.map((f) => f.id),
+    return JSON.stringify([st.step, ro, st.role, st.svc, st.review, st.bulkStatus, st.mode, st.programs, st.ui, st.menus, st.marks, st.main.design, st.main.files.map((f) => f.id),
       { ...p, content: "", note: "", link: "", files: p.files.map((f) => f.id) }]);
   }
   function render(ro) {
@@ -516,10 +565,10 @@ window.createStepUI = function (ctx) {
     subDel: (v, d) => mapSubs(Number(d.menu), (subs) => subs.filter((s) => s.id !== Number(d.id))),
     subDepth: (v, d) => mapSubs(Number(d.menu), (subs) => subs.map((s) => (s.id === Number(d.id) ? { ...s, depth: s.depth ? 0 : 1 } : s))),
     menuSelf: () => { const el = document.getElementById("newMenu"); if (el) el.focus(); },
-    menuDefault: () => { const menus = DEFAULT_MENUS(); ctx.set({ menus, ui: { ...S().ui, menu: menus[0].id, page: menus[0].subs[0].id } }); ctx.toast("기본 메뉴를 불러왔습니다."); },
+    menuDefault: () => { ctx.set(menusPatch()); ctx.toast("기본 메뉴를 불러왔습니다. 고르신 프로그램·게시판이 함께 들어갑니다."); },
     menuReset: () => { if (!S().ui.pendingReset) return setUi({ pendingReset: true });
       ctx.set({ menus: [], pages: {}, ui: { ...S().ui, pendingReset: false, menu: null, page: null } }); ctx.toast("메뉴를 초기화했습니다."); },
-    menuRenewal: () => { const menus = DEFAULT_MENUS(); ctx.set({ menus, ui: { ...S().ui, menu: menus[0].id, page: menus[0].subs[0].id } }); ctx.toast("기존 운영 사이트의 메뉴를 복제했습니다."); },
+    menuRenewal: () => { ctx.set(menusPatch()); ctx.toast("기존 운영 사이트의 메뉴를 복제했습니다."); },
     page: (v, d) => setUi({ page: Number(d.id) }),
     ptype: (v) => { const s = findSub(curPageId()); if (!s) return;
       mapSubs(s.menu.id, (subs) => subs.map((x) => (x.id === s.id ? { ...x, type: v } : x)));
@@ -665,5 +714,5 @@ window.createStepUI = function (ctx) {
     return !!t;
   }
 
-  return { initialState, pageOf, progress, render, aiPages, renderBulkMain, unitStatus, statusTags, onClick, liveMarks, menusEdited, unitKey, unitName, nextTodo, catalogList, PAGE_DEFAULT };
+  return { initialState, menusPatch, selectionPatch, pageOf, progress, render, aiPages, renderBulkMain, unitStatus, statusTags, onClick, liveMarks, menusEdited, unitKey, unitName, nextTodo, catalogList, PAGE_DEFAULT };
 };

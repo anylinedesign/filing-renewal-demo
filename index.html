@@ -64,10 +64,46 @@
   </div>
   <nav class="sb-nav">
     <button class="sb-item" data-go="home"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="sbi-text"><span>진행 현황</span><small id="modeLabel"></small></span></button>
+    <button class="sb-item" data-go="programs" id="sbProg"><svg class="ic" aria-hidden="true"><use href="#i-grip"/></svg><span class="sbi-text"><span>프로그램 선택</span><small id="sbProgN"></small></span></button>
+    <button class="sb-item" data-go="boards" id="sbBoard"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><span class="sbi-text"><span>게시판 선택</span><small id="sbBoardN"></small></span></button>
     <button class="ess-badge warn" id="essBadge" data-go="essential"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg><span id="essBadgeText">남은 필수정보 4개</span></button>
     <ul class="ess-sub" id="essSub" aria-label="필수정보 항목"></ul>
   </nav>
 </aside>
+
+<!-- ⓪ 처음 진입 안내: 필수정보(건너뛰기 가능) → 프로그램 선택 → 게시판 선택 → 방식 선택 -->
+<section class="screen" id="onboard">
+  <div class="wrap fit ob-wrap">
+    <ol class="stepper ob-steps" id="obSteps" aria-label="시작 준비 단계"></ol>
+    <div class="ob-head"><h1 class="page-title" id="obTitle"></h1><p class="lead" id="obLead"></p></div>
+    <div class="panel ob-panel">
+      <div class="ess-list ob-ess" id="obEss"></div>
+      <div id="obBody"></div>
+    </div>
+    <div class="finish-row ob-foot">
+      <button class="btn lg" id="obPrev">← 이전</button>
+      <span class="ob-gap"></span>
+      <button class="btn lg" id="obSkip">건너뛰고 나중에 입력하기</button>
+      <button class="btn primary lg" id="obNext">다음</button>
+    </div>
+  </div>
+</section>
+
+<!-- 프로그램 선택 · 게시판 선택 (왼쪽 메뉴, 진행 중 언제든) -->
+<section class="screen" id="programs">
+  <div class="wrap fit pick-wrap">
+    <div class="title-row"><h1 class="page-title">프로그램 선택</h1></div>
+    <p class="lead">교회에서 쓰실 프로그램입니다. 바꾸면 메뉴 구성·페이지별 자료에 바로 반영됩니다.</p>
+    <div class="panel pick-panel" id="progBody"></div>
+  </div>
+</section>
+<section class="screen" id="boards">
+  <div class="wrap fit pick-wrap">
+    <div class="title-row"><h1 class="page-title">게시판 선택</h1></div>
+    <p class="lead">교회에서 쓰실 게시판입니다. 바꾸면 메뉴 구성·페이지별 자료에 바로 반영됩니다.</p>
+    <div class="panel pick-panel" id="boardBody"></div>
+  </div>
+</section>
 
 <!-- ① 방식 선택 -->
 <section class="screen" id="choose">
@@ -376,6 +412,7 @@
 
 <script src="catalog.js"></script>
 <script src="step.js"></script>
+<script src="onboard.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
