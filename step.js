@@ -494,14 +494,19 @@ window.createStepUI = function (ctx) {
       const pick = fld("프로그램", h("div", { class: "prog-groups" },
         h("small", { class: "pg-label" }, "교회에서 선택한 프로그램"), h("div", { class: "chips" }, mine.map(chip)),
         rest.length ? h("small", { class: "pg-label" }, "다른 프로그램") : "", rest.length ? h("div", { class: "chips muted-chips" }, rest.map(chip)) : ""));
+      // 선택한 프로그램: 맨 위 한 줄 — 왼쪽 "✓ 연혁 · 화면 디자인 안내", 오른쪽 글자 링크
+      const skinTxt = !mod ? "" : !mod.skins.length ? "화면 디자인을 따로 고르지 않습니다"
+        : p.pskinPicked ? `선택한 화면 디자인: ${((k) => k.name || k.dir)(mod.skins.find((k) => k.dir === p.pskin) || mod.skins[0])}` : "화면 디자인은 디자이너가 알아서 고릅니다";
+      const acts = !mod || ro || mod.skins.length < 2 ? [] : p.pskinPicked
+        ? [h("button", { type: "button", class: "text-link", "data-act": "skinPick" }, "변경"), h("button", { type: "button", class: "text-link muted-t", "data-act": "pskinClear" }, "해제하고 디자이너에게 맡기기")]
+        : [h("button", { type: "button", class: "text-link", "data-act": "skinPick" }, "디자인 직접 고르기")];
       const sel = mod
-        ? h("div", { class: "prog-sel on" },
-            h("small", { class: "ps-label" }, icon("check-circle"), "선택한 프로그램"),
-            h("div", { class: "ps-name" }, mod.name, mod.paid ? h("em", { class: "paid" }, "유료") : ""),
-            mod.paid ? h("p", { class: "paid-note" }, "유료 서비스로 별도 비용이 발생합니다.") : "",
-            mod.skins.length ? skinResult(mod, p, ro) : h("p", { class: "muted small" }, "이 프로그램은 화면 디자인을 따로 고르지 않습니다."))
-        : h("div", { class: "prog-sel" }, icon("box"), h("b", {}, "프로그램을 골라 주세요"), h("small", {}, "이 페이지에 넣을 프로그램을 선택하세요."));
-      return [h("div", { class: "prog-row one-col" }, pick, sel), mod && mod.skins.length && p.pickSkin && !ro ? skinModal(mod, p) : ""];
+        ? h("div", { class: "picked big page none-ok main-hero content-hero one-row prog-line" },
+            h("div", {}, h("span", { class: "pl-main" }, icon("check-circle"), h("b", {}, mod.name), mod.paid ? h("em", { class: "paid" }, "유료 · 별도 비용") : "",
+              h("span", { class: "pl-sep" }, "·"), h("span", { class: "pl-skin" }, skinTxt)),
+              h("span", { class: "picked-acts" }, ...acts)))
+        : h("div", { class: "picked big page none main-hero content-hero one-row prog-line" }, h("div", {}, h("span", { class: "pl-main" }, icon("alert"), h("b", {}, "이 페이지에 넣을 프로그램을 골라 주세요"))));
+      return [h("div", { class: "prog-row one-col" }, sel, pick), mod && mod.skins.length && p.pickSkin && !ro ? skinModal(mod, p) : ""];
     }
     if (s.type === "link") return [
       fld("링크 주소", h("input", { "data-f": "page.link", value: p.link, placeholder: "https://" })),
