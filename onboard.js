@@ -33,7 +33,7 @@ window.createOnboard = function (ctx) {
     const st = S(), used = usedPrograms();
     const paidN = st.programs.filter((d) => (findModule(d) || {}).paid).length;
     return h("div", { class: "pick-area" },
-      h("p", { class: "pick-sum" }, h("b", {}, `${st.programs.length}개 선택`), " · 교회에서 자주 쓰는 프로그램이 미리 선택되어 있습니다. 필요한 것은 더하고, 쓰지 않을 것은 선택을 풀어 주세요.",
+      h("p", { class: "pick-sum" }, h("b", {}, `${st.programs.length}개 선택`), " · 필요한 것은 더하고, 안 쓰는 것은 선택을 풀어 주세요.",
         paidN ? h("span", { class: "paid-note" }, ` 유료 프로그램 ${paidN}개는 별도 비용이 발생합니다.`) : ""),
       h("div", { class: "pick-grid" }, CAT.modules.map((m) => { const on = st.programs.includes(m.dir), u = used[m.dir];
         return h("button", { type: "button", class: "pick-card" + (on ? " on" : ""), "data-ob-prog": m.dir, "aria-pressed": String(on), disabled: ro,
@@ -46,8 +46,7 @@ window.createOnboard = function (ctx) {
   function boardPicker(ro) {
     const st = S(), used = usedBoards(), names = [...BOARD_LIST, ...st.boards.filter((n) => !BOARD_LIST.includes(n))];
     return h("div", { class: "pick-area" },
-      h("p", { class: "pick-sum" }, h("b", {}, `${st.boards.length}개 선택`), " · 자주 쓰는 게시판이 미리 선택되어 있습니다. ",
-        h("b", { class: "brand-t" }, "게시판은 개수 제한 없이 무제한으로 만들 수 있습니다.")),
+      h("p", { class: "pick-sum" }, h("b", {}, `${st.boards.length}개 선택`), " · ", h("b", { class: "brand-t" }, "게시판은 개수 제한 없이 만들 수 있습니다.")),
       h("div", { class: "pick-grid boards" }, names.map((n) => { const on = st.boards.includes(n), u = used[n];
         return h("button", { type: "button", class: "pick-card" + (on ? " on" : ""), "data-ob-board": n, "aria-pressed": String(on), disabled: ro,
           title: on && u ? "빼면 메뉴에서도 빠집니다" : "" },
@@ -92,22 +91,21 @@ window.createOnboard = function (ctx) {
     const hello = document.getElementById("obHello"), church = (document.querySelector(".sb-brand b") || {}).textContent || "교회";
     hello.classList.toggle("hide", !first);
     if (first) hello.replaceChildren(
-      h("b", {}, `안녕하세요, ${(st.contact && st.contact.name) || "담당자"} 님! 반갑습니다.`),
-      h("span", {}, `${church} 홈페이지를 애니라인이 정성껏 만들어 드리겠습니다. 시작 전에 몇 가지만 여쭤볼게요. 모르는 항목은 비워 두셔도 됩니다.`));
+      h("b", {}, `안녕하세요, ${(st.contact && st.contact.name) || "담당자"} 님!`), h("span", {}, "시작 전에 몇 가지만 여쭤볼게요."));
     document.getElementById("obSteps").replaceChildren();   // 단계 표시 없이 한 화면씩 (할 일이 많아 보이지 않게)
     document.getElementById("obTitle").textContent = i === 0 ? `${ess.title || ""}${/정보$/.test(ess.title || "") ? "를" : " 정보를"} 입력해 주세요` : ["", "교회에서 쓰실 프로그램을 골라 주세요", "교회에서 쓰실 게시판을 골라 주세요"][i];
     document.getElementById("obLead").textContent = [
-      "잘 모르시거나 지금 준비가 어려운 항목은 비워 두고 [다음]을 누르세요. 나중에 왼쪽 메뉴에서 입력하실 수 있습니다.",
-      "선택한 프로그램은 메뉴에 자동으로 들어갑니다. 진행 중에도 왼쪽 [프로그램 선택]에서 바꿀 수 있습니다.",
-      "선택한 게시판은 메뉴에 자동으로 들어갑니다. 진행 중에도 왼쪽 [게시판 선택]에서 바꿀 수 있습니다."][i];
-    document.getElementById("obLead").classList.toggle("hide", first);   // 첫 페이지는 인사가 대신
+      "",
+      "고른 프로그램은 메뉴에 자동으로 들어갑니다.",
+      "고른 게시판은 메뉴에 자동으로 들어갑니다."][i];
+    document.getElementById("obLead").classList.toggle("hide", i === 0);   // 필수정보 화면은 [다음에 작성하기]가 대신 안내
     const essHost = document.getElementById("obEss");
     essHost.classList.toggle("hide", i !== 0);
     host.replaceChildren(i === 1 ? programPicker(false) : i === 2 ? boardPicker(false) : "");
     host.classList.toggle("hide", i === 0);
     document.getElementById("obPrev").classList.toggle("hide", first);
-    document.getElementById("obSkip").classList.add("hide");   // 건너뛰기 없이 [다음]으로만 (비워 두고 넘어가면 나중에 입력)
-    document.getElementById("obSkip").textContent = e === ESS().length - 1 ? "건너뛰고 나중에 입력하기" : "필수정보 모두 나중에 입력하기";
+    document.getElementById("obSkip").classList.toggle("hide", i !== 0);   // 필수정보 화면마다: 이 항목은 저장하지 않고 넘어감
+    document.getElementById("obSkip").textContent = "다음에 작성하기";
     document.getElementById("obNext").textContent = i === 2 ? "선택 완료 · 진행 방식 고르기" : "다음";
   }
   function renderPickScreens(ro) {
@@ -146,7 +144,9 @@ window.createOnboard = function (ctx) {
     const k = essIdx(), list = ESS();
     if (t.id === "obPrev") return i === 0 ? ctx.set({ essTab: list[Math.max(0, k - 1)].key })
       : i === 1 ? ctx.set({ obStep: 0, essTab: list[list.length - 1].key }) : ctx.set({ obStep: i - 1 });
-    if (t.id === "obSkip") { ctx.toast("필수정보는 나중에 왼쪽 메뉴에서 입력하실 수 있습니다."); return ctx.set({ obStep: 1 }); }
+    if (t.id === "obSkip") {   // 다음에 작성하기: 이 항목은 미입력으로 두고 다음 화면으로 (나중에 왼쪽 메뉴에서 입력)
+      ctx.toast("나중에 왼쪽 메뉴에서 입력하실 수 있습니다.");
+      return k < list.length - 1 ? ctx.set({ essTab: list[k + 1].key }) : ctx.set({ obStep: 1 }); }
     if (t.id === "obNext") {
       const saved = i === 0 && ctx.essCommit ? ctx.essCommit(curEss().key) : {};
       if (i === 0 && k < list.length - 1) return ctx.set({ ...saved, essTab: list[k + 1].key });   // 6화면 모두 [다음]으로 차례대로

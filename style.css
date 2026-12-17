@@ -1165,3 +1165,7 @@ span.pk-thumb{display:block;position:relative}
 .sp-steps li .btn{grid-column:2;grid-row:1 / span 2;margin:0;white-space:nowrap}
 .staff-panel label.btn{cursor:pointer}
 label.sp-sub-link{display:block}
+
+/* ===== v0.3 rev.14 — 안내 인사 한 줄로 축약 ===== */
+.ob-hello{flex-direction:row;justify-content:center;align-items:baseline;gap:8px;flex-wrap:wrap;padding:10px 16px}
+.ob-hello b{font-size:17px}
